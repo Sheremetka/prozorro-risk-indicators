@@ -13,8 +13,11 @@
 ```
 docker-compose.yml     PostgreSQL + бекенд
 .env.example           шаблон змінних оточення
-backend/               FastAPI-застосунок
+backend/               FastAPI-застосунок (Python)
   app/main.py          ендпоінт /health (перевіряє з'єднання з БД)
+frontend/              веб-інтерфейс
+notebooks/             Jupyter-ноутбуки для аналізу даних
+docs/                  матеріали курсової
 db/init/01_schemas.sql схеми та таблиця для сирого JSON з API
 data/dumps/            сюди класти дампи (у git не потрапляють)
 ```
