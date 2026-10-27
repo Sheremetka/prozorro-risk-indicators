@@ -1,2 +1,51 @@
 # prozorro-risk-indicators
-Курсова: веб-система порівняльного оцінювання ризик-індикаторів публічних закупівель (Prozorro, E-Data)
+
+Курсова: веб-система порівняльного оцінювання ризик-індикаторів публічних закупівель (Prozorro, E-Data).
+
+## Стек
+
+- **PostgreSQL 16** — сховище (схеми `raw` / `core` / `analytics`)
+- **FastAPI** — бекенд
+- **Docker Compose** — локальний запуск
+
+## Структура
+
+```
+docker-compose.yml     PostgreSQL + бекенд
+.env.example           шаблон змінних оточення
+backend/               FastAPI-застосунок
+  app/main.py          ендпоінт /health (перевіряє з'єднання з БД)
+db/init/01_schemas.sql схеми та таблиця для сирого JSON з API
+data/dumps/            сюди класти дампи (у git не потрапляють)
+```
+
+## Запуск
+
+```bash
+cp .env.example .env          # за потреби змініть пароль
+docker compose up -d --build
+```
+
+Перевірка: відкрийте http://localhost:8000/health — має бути `"status": "ok"` і перелік схем `raw`, `core`, `analytics`.
+Документація API: http://localhost:8000/docs
+
+> SQL зі `db/init/` виконується лише при першому створенні тому БД.
+> Щоб перестворити базу з нуля: `docker compose down -v && docker compose up -d --build`.
+
+## Відновлення дампа texty
+
+Покладіть файл дампа (~400 МБ) у `data/dumps/`, він змонтований у контейнер БД як `/dumps`.
+
+Для дампа у custom-форматі (`.dump`, `.backup`):
+
+```bash
+docker compose exec db pg_restore -U prozorro -d prozorro --no-owner --no-privileges /dumps/<файл>.dump
+```
+
+Для текстового SQL (`.sql.gz`):
+
+```bash
+gunzip -c data/dumps/<файл>.sql.gz | docker compose exec -T db psql -U prozorro -d prozorro
+```
+
+`data/dumps/` і `.env` додані в `.gitignore`, тож дамп і паролі в репозиторій не потраплять.

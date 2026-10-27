@@ -218,3 +218,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- prozorro-risk-indicators ---
+# локальні секрети
+.env
+# дампи БД (дамп texty ~400 МБ) та сирі вивантаження
+data/dumps/*
+!data/dumps/.gitkeep
+*.dump
+*.sql.gz
+*.backup
