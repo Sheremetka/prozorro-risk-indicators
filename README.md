@@ -32,6 +32,8 @@ docker compose up -d --build
 Перевірка: відкрийте http://localhost:8000/health — має бути `"status": "ok"` і перелік схем `raw`, `core`, `analytics`.
 Документація API: http://localhost:8000/docs
 
+База доступна ззовні (DBeaver, pgAdmin, psql) на `localhost:55432`: нестандартний порт, щоб не конфліктувати з іншими локальними PostgreSQL. Змінюється через `POSTGRES_PORT` у `.env`.
+
 > SQL зі `db/init/` виконується лише при першому створенні тому БД.
 > Щоб перестворити базу з нуля: `docker compose down -v && docker compose up -d --build`.
 
