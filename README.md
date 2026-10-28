@@ -18,7 +18,8 @@ backend/               FastAPI-застосунок (Python)
 frontend/              веб-інтерфейс
 notebooks/             Jupyter-ноутбуки для аналізу даних
 docs/                  матеріали курсової
-db/init/01_schemas.sql схеми та таблиця для сирого JSON з API
+db/init/                SQL схеми БД: raw / core / analytics (docs/db-schema.md)
+scripts/               службові скрипти (міграції, збір даних)
 data/dumps/            сюди класти дампи (у git не потрапляють)
 ```
 
@@ -34,8 +35,11 @@ docker compose up -d --build
 
 База доступна ззовні (DBeaver, pgAdmin, psql) на `localhost:55432`: нестандартний порт, щоб не конфліктувати з іншими локальними PostgreSQL. Змінюється через `POSTGRES_PORT` у `.env`.
 
-> SQL зі `db/init/` виконується лише при першому створенні тому БД.
+> SQL зі `db/init/` автоматично виконується лише при першому створенні тому БД.
+> Щоб застосувати зміни схеми до наявної бази: `scripts\db-migrate.cmd` (файли ідемпотентні).
 > Щоб перестворити базу з нуля: `docker compose down -v && docker compose up -d --build`.
+
+Схема БД та ER-діаграма: [docs/db-schema.md](docs/db-schema.md).
 
 ## Відновлення дампа texty
 
