@@ -30,3 +30,16 @@ CREATE TABLE IF NOT EXISTS analytics.risk_scores (
 
 CREATE INDEX IF NOT EXISTS indicator_results_code_idx ON analytics.indicator_results (indicator_code) WHERE triggered;
 CREATE INDEX IF NOT EXISTS risk_scores_score_idx      ON analytics.risk_scores (score DESC);
+
+-- Мітки для оцінювання індикаторів (ANU-10): один рядок на тендер з висновком ДАСУ.
+-- Якщо моніторингів кілька, тендер вважається «з порушенням», якщо хоч один висновок його виявив.
+CREATE OR REPLACE VIEW analytics.tender_labels AS
+SELECT tender_id,
+       bool_or(violation_occurred)          AS violation,
+       count(DISTINCT id)                   AS monitorings,
+       min(date_created)                    AS first_monitoring,
+       array_agg(DISTINCT r ORDER BY r) FILTER (WHERE r IS NOT NULL) AS reasons
+FROM core.monitorings
+LEFT JOIN LATERAL unnest(reasons) AS r ON true
+WHERE violation_occurred IS NOT NULL
+GROUP BY tender_id;

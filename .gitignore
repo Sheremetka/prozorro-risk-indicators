@@ -235,3 +235,4 @@ data/migrate.result
 scripts/_*
 data/sync-status.txt
 data/slim.log
+data/*.txt
