@@ -96,6 +96,11 @@ def known_versions(conn: psycopg.Connection, table: str, ids: list[str]) -> dict
 
 
 def start_run(conn: psycopg.Connection, feed: str) -> int:
+    # Запуски, що лишились у статусі running, були перервані (закрите вікно, зупинка контейнера)
+    conn.execute(
+        "UPDATE raw.ingest_runs SET status = 'interrupted', finished_at = now() WHERE feed = %s AND status = 'running'",
+        (feed,),
+    )
     return conn.execute("INSERT INTO raw.ingest_runs (feed) VALUES (%s) RETURNING id", (feed,)).fetchone()[0]
 
 
