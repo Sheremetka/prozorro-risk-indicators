@@ -234,3 +234,4 @@ data/migrate.result
 # локальні одноразові допоміжні скрипти
 scripts/_*
 data/sync-status.txt
+data/slim.log

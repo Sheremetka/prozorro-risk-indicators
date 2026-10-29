@@ -37,9 +37,39 @@ def _clean(value: Any) -> Any:
     return value
 
 
+BID_DOC_KEYS = ("documents", "eligibilityDocuments", "financialDocuments", "qualificationDocuments")
+
+
+def slim_tender(doc: dict[str, Any]) -> dict[str, Any]:
+    """Скорочує картку тендера перед збереженням (у ~3 рази).
+
+    Прибирає те, що не потрібно для індикаторів і займає більшість обсягу:
+    - tender.criteria — тексти кваліфікаційних вимог;
+    - bids[].requirementResponses — відповіді учасників на ці вимоги;
+    - bids[].*documents — списки файлів учасника; замість них bids[].documents_count.
+    Те саме робить db/maintenance/slim_raw_tenders.sql для вже збережених карток.
+    """
+    doc = {k: v for k, v in doc.items() if k != "criteria"}
+    bids = doc.get("bids")
+    if isinstance(bids, list):
+        slim_bids = []
+        for bid in bids:
+            if not isinstance(bid, dict):
+                slim_bids.append(bid)
+                continue
+            n_docs = sum(len(bid[k]) for k in BID_DOC_KEYS if isinstance(bid.get(k), list))
+            b = {k: v for k, v in bid.items() if k not in BID_DOC_KEYS and k != "requirementResponses"}
+            b["documents_count"] = n_docs
+            slim_bids.append(b)
+        doc["bids"] = slim_bids
+    return doc
+
+
 def upsert_raw(conn: psycopg.Connection, table: str, docs: Iterable[dict[str, Any]]) -> int:
     """Upsert карток; старіша версія не перезаписує новішу."""
     assert table in RAW_TABLES
+    if table == "tenders":
+        docs = [slim_tender(d) for d in docs if d]
     rows = [(d["id"], d["dateModified"], Jsonb(_clean(d))) for d in docs if d and d.get("id") and d.get("dateModified")]
     if not rows:
         return 0
