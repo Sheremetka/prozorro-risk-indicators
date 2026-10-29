@@ -26,10 +26,21 @@ def save_offset(conn: psycopg.Connection, feed: str, offset: str | None) -> None
     )
 
 
+def _clean(value: Any) -> Any:
+    """Прибирає символ \\u0000: PostgreSQL не приймає його в JSONB/тексті, а в даних Prozorro він трапляється."""
+    if isinstance(value, str):
+        return value.replace("\x00", "") if "\x00" in value else value
+    if isinstance(value, dict):
+        return {_clean(k): _clean(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_clean(v) for v in value]
+    return value
+
+
 def upsert_raw(conn: psycopg.Connection, table: str, docs: Iterable[dict[str, Any]]) -> int:
     """Upsert карток; старіша версія не перезаписує новішу."""
     assert table in RAW_TABLES
-    rows = [(d["id"], d["dateModified"], Jsonb(d)) for d in docs if d and d.get("id") and d.get("dateModified")]
+    rows = [(d["id"], d["dateModified"], Jsonb(_clean(d))) for d in docs if d and d.get("id") and d.get("dateModified")]
     if not rows:
         return 0
     with conn.cursor() as cur:

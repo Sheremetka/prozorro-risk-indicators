@@ -231,3 +231,6 @@ data/dumps/*
 # сирі вивантаження з API (великі, відтворюються скриптами)
 data/raw/
 data/migrate.result
+# локальні одноразові допоміжні скрипти
+scripts/_*
+data/sync-status.txt
