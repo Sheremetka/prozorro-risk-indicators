@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS core.tender_items (
 );
 
 -- Пропозиції учасників
+-- Один рядок на пропозицію по лоту: у багатолотових тендерах id = <bid id>/<lot id>
 CREATE TABLE IF NOT EXISTS core.bids (
     id              TEXT PRIMARY KEY,
     tender_id       TEXT NOT NULL REFERENCES core.tenders (id) ON DELETE CASCADE,
@@ -117,6 +118,12 @@ CREATE TABLE IF NOT EXISTS core.monitorings (
     date_modified      TIMESTAMPTZ
 );
 
+-- Доповнення схеми після першої версії (ANU-11)
+ALTER TABLE core.bids ADD COLUMN IF NOT EXISTS bid_id TEXT;           -- id пропозиції в Prozorro (для зв'язку з awards.bid_id)
+ALTER TABLE core.bids ADD COLUMN IF NOT EXISTS documents_count INTEGER;
+ALTER TABLE core.tenders ADD COLUMN IF NOT EXISTS lots_count INTEGER;
+ALTER TABLE core.contracts ADD COLUMN IF NOT EXISTS contract_code TEXT; -- UA-2024-...-a-b
+
 -- Індекси під запити індикаторів
 CREATE INDEX IF NOT EXISTS tenders_buyer_idx          ON core.tenders (buyer_edrpou);
 CREATE INDEX IF NOT EXISTS tenders_published_idx      ON core.tenders (date_published);
@@ -127,6 +134,7 @@ CREATE INDEX IF NOT EXISTS tenders_method_type_idx    ON core.tenders (procureme
 CREATE INDEX IF NOT EXISTS tender_items_cpv_idx       ON core.tender_items (cpv);
 CREATE INDEX IF NOT EXISTS bids_tender_idx            ON core.bids (tender_id);
 CREATE INDEX IF NOT EXISTS bids_supplier_idx          ON core.bids (supplier_edrpou);
+CREATE INDEX IF NOT EXISTS bids_bid_id_idx            ON core.bids (bid_id);
 CREATE INDEX IF NOT EXISTS awards_tender_idx          ON core.awards (tender_id);
 CREATE INDEX IF NOT EXISTS awards_supplier_idx        ON core.awards (supplier_edrpou);
 CREATE INDEX IF NOT EXISTS contracts_tender_idx       ON core.contracts (tender_id);
