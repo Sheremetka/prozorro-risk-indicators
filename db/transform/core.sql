@@ -13,6 +13,10 @@ CREATE OR REPLACE FUNCTION pg_temp.num(j jsonb) RETURNS numeric LANGUAGE sql IMM
                 WHEN jsonb_typeof(j) = 'string' AND (j #>> '{}') ~ '^-?[0-9]+(\.[0-9]+)?$' THEN (j #>> '{}')::numeric
            END
 $$;
+-- ЄДРПОУ/РНОКПП: прибрати пробіли; порожнє → NULL
+CREATE OR REPLACE FUNCTION pg_temp.edr(t text) RETURNS text LANGUAGE sql IMMUTABLE AS $$
+    SELECT nullif(regexp_replace(coalesce(t, ''), '\s', '', 'g'), '')
+$$;
 CREATE OR REPLACE FUNCTION pg_temp.ts(t text) RETURNS timestamptz LANGUAGE sql IMMUTABLE AS $$
     SELECT CASE WHEN t ~ '^\d{4}-\d{2}-\d{2}' THEN t::timestamptz END
 $$;
@@ -32,7 +36,7 @@ TRUNCATE core.contract_changes, core.contracts, core.awards, core.bids, core.ten
 INSERT INTO core.buyers (edrpou, name, kind, region, locality)
 SELECT DISTINCT ON (edrpou) edrpou, name, kind, region, locality
 FROM (
-    SELECT t.data->'procuringEntity'->'identifier'->>'id'                                         AS edrpou,
+    SELECT pg_temp.edr(t.data->'procuringEntity'->'identifier'->>'id')                           AS edrpou,
            coalesce(t.data->'procuringEntity'->'identifier'->>'legalName', t.data->'procuringEntity'->>'name') AS name,
            t.data->'procuringEntity'->>'kind'                                                     AS kind,
            t.data->'procuringEntity'->'address'->>'region'                                        AS region,
@@ -40,12 +44,12 @@ FROM (
            t.date_modified
     FROM raw.tenders t
 ) s
-WHERE edrpou IS NOT NULL AND edrpou <> ''
+WHERE edrpou IS NOT NULL
 ORDER BY edrpou, date_modified DESC;
 
 -- ---------- учасники / постачальники (з пропозицій, рішень і договорів) ----------
 CREATE TEMP TABLE party_src ON COMMIT DROP AS
-SELECT p->'identifier'->>'id'                                           AS edrpou,
+SELECT pg_temp.edr(p->'identifier'->>'id')                             AS edrpou,
        coalesce(p->'identifier'->>'legalName', p->>'name')              AS name,
        p->'identifier'->>'scheme'                                       AS scheme,
        p->'address'->>'region'                                          AS region,
@@ -65,7 +69,7 @@ FROM (
 INSERT INTO core.suppliers (edrpou, name, scheme, region, locality)
 SELECT DISTINCT ON (edrpou) edrpou, name, scheme, region, locality
 FROM party_src
-WHERE edrpou IS NOT NULL AND edrpou <> ''
+WHERE edrpou IS NOT NULL
 ORDER BY edrpou, src_date DESC;
 
 -- ---------- тендери ----------
@@ -83,7 +87,7 @@ SELECT t.id,
        pg_temp.num(t.data->'value'->'amount'),
        t.data->'value'->>'currency',
        (t.data->'value'->>'valueAddedTaxIncluded')::boolean,
-       nullif(t.data->'procuringEntity'->'identifier'->>'id', ''),
+       pg_temp.edr(t.data->'procuringEntity'->'identifier'->>'id'),
        t.data->'procuringEntity'->'address'->>'region',
        pg_temp.ts(coalesce(t.data->>'date', t.data->>'dateCreated')),
        pg_temp.ts(t.data->'tenderPeriod'->>'startDate'),
@@ -111,7 +115,7 @@ SELECT DISTINCT ON (row_id) row_id, bid_id, tender_id, lot_id, supplier_edrpou, 
 FROM (
     -- однолотові: value на рівні пропозиції
     SELECT b->>'id' AS row_id, b->>'id' AS bid_id, t.id AS tender_id, NULL::text AS lot_id,
-           nullif(b->'tenderers'->0->'identifier'->>'id', '') AS supplier_edrpou,
+           pg_temp.edr(b->'tenderers'->0->'identifier'->>'id') AS supplier_edrpou,
            pg_temp.num(b->'value'->'amount') AS amount, b->>'status' AS status, pg_temp.ts(b->>'date') AS date,
            pg_temp.num(b->'documents_count')::int AS documents_count
     FROM raw.tenders t, jsonb_array_elements(pg_temp.arr(t.data->'bids')) b
@@ -119,7 +123,7 @@ FROM (
     UNION ALL
     -- багатолотові: по одному рядку на lotValues
     SELECT (b->>'id') || '/' || coalesce(lv->>'relatedLot', ord::text), b->>'id', t.id, lv->>'relatedLot',
-           nullif(b->'tenderers'->0->'identifier'->>'id', ''),
+           pg_temp.edr(b->'tenderers'->0->'identifier'->>'id'),
            pg_temp.num(lv->'value'->'amount'), coalesce(lv->>'status', b->>'status'), pg_temp.ts(coalesce(lv->>'date', b->>'date')),
            pg_temp.num(b->'documents_count')::int
     FROM raw.tenders t, jsonb_array_elements(pg_temp.arr(t.data->'bids')) b,
@@ -132,7 +136,7 @@ ORDER BY row_id;
 INSERT INTO core.awards (id, tender_id, bid_id, lot_id, supplier_edrpou, amount, status, date)
 SELECT DISTINCT ON (a->>'id')
        a->>'id', t.id, a->>'bid_id', a->>'lotID',
-       nullif(a->'suppliers'->0->'identifier'->>'id', ''),
+       pg_temp.edr(a->'suppliers'->0->'identifier'->>'id'),
        pg_temp.num(a->'value'->'amount'), a->>'status', pg_temp.ts(a->>'date')
 FROM raw.tenders t, jsonb_array_elements(pg_temp.arr(t.data->'awards')) a
 WHERE a->>'id' IS NOT NULL
@@ -152,8 +156,8 @@ INSERT INTO core.contracts (id, tender_id, award_id, supplier_edrpou, contract_n
 SELECT ci.id,
        ci.tender_id,
        coalesce(rc.data->>'awardID', ci.award_id),
-       nullif(coalesce(rc.data->'suppliers'->0->'identifier'->>'id',
-                       (SELECT a.supplier_edrpou FROM core.awards a WHERE a.id = ci.award_id)), ''),
+       coalesce(pg_temp.edr(rc.data->'suppliers'->0->'identifier'->>'id'),
+                (SELECT a.supplier_edrpou FROM core.awards a WHERE a.id = ci.award_id)),
        coalesce(rc.data->>'contractNumber', ci.contract_number),
        coalesce(rc.data->>'contractID', ci.contract_code),
        coalesce(pg_temp.num(rc.data->'value'->'amount'), ci.amount_initial),

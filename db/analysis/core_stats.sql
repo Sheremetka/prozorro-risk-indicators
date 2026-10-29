@@ -61,3 +61,19 @@ SELECT cpv_group, count(*) FROM core.tenders GROUP BY 1 ORDER BY 2 DESC LIMIT 10
 \echo '== 10. Розмір шару core'
 SELECT pg_size_pretty(sum(pg_total_relation_size(c.oid))) AS core_size
 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'core' AND c.relkind = 'r';
+
+\echo '== 11. Звіт про якість даних: аномалії (записи НЕ відкидаються, а позначаються; індикатори їх враховують)'
+SELECT 'тендер без очікуваної вартості'          AS issue, count(*) FROM core.tenders WHERE expected_value IS NULL
+UNION ALL SELECT 'очікувана вартість <= 0',        count(*) FROM core.tenders WHERE expected_value <= 0
+UNION ALL SELECT 'очікувана вартість > 10 млрд',   count(*) FROM core.tenders WHERE expected_value > 1e10
+UNION ALL SELECT 'валюта не UAH',                  count(*) FROM core.tenders WHERE currency IS DISTINCT FROM 'UAH'
+UNION ALL SELECT 'ціна без ПДВ (vat_included=false)', count(*) FROM core.tenders WHERE vat_included = false
+UNION ALL SELECT 'замовник без ЄДРПОУ',            count(*) FROM core.tenders WHERE buyer_edrpou IS NULL
+UNION ALL SELECT 'ЄДРПОУ замовника не 8 цифр',     count(*) FROM core.buyers WHERE edrpou !~ '^\d{8}$'
+UNION ALL SELECT 'ідентифікатор учасника не 8/10 цифр', count(*) FROM core.suppliers WHERE edrpou !~ '^(\d{8}|\d{10})$'
+UNION ALL SELECT 'пропозиція без учасника',        count(*) FROM core.bids WHERE supplier_edrpou IS NULL
+UNION ALL SELECT 'пропозиція дорожча за очікувану вартість у 10+ разів', count(*)
+          FROM core.bids b JOIN core.tenders t ON t.id = b.tender_id WHERE b.lot_id IS NULL AND b.amount > 10 * t.expected_value
+UNION ALL SELECT 'договір без постачальника',      count(*) FROM core.contracts WHERE supplier_edrpou IS NULL
+UNION ALL SELECT 'договір без дати підписання',    count(*) FROM core.contracts WHERE date_signed IS NULL
+UNION ALL SELECT 'кінець подання раніше за публікацію', count(*) FROM core.tenders WHERE tender_period_end < date_published;
