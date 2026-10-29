@@ -8,7 +8,7 @@
 |---|---|---|---|
 | `tenders` | `public-api.prozorro.gov.ua/api/2.5/tenders` | регіон замовника = Київська обл., рік створення 2024–2025, тип процедури ≠ `reporting` | `raw.tenders` |
 | `monitorings` | `audit-api.prozorro.gov.ua/api/2.5/monitorings` | моніторинги тендерів, що вже є в `raw.tenders` | `raw.monitorings` |
-| `contracts` | `public-api.prozorro.gov.ua/api/2.5/contracts` | договори з карток наших тендерів (там є зміни до договорів) | `raw.contracts` |
+| `contracts` | `public-api.prozorro.gov.ua/api/2.5/contracts` | договори з карток наших тендерів (там є зміни до договорів): спершу відсутні тягнуться **напряму за id**, далі стрічка змін лише від моменту прямого завантаження | `raw.contracts` |
 
 Параметри вибірки задаються в `.env` (значення за замовчуванням у `backend/app/config.py`):
 `SYNC_REGION`, `SYNC_YEARS`, `SYNC_START`, `SYNC_EXCLUDE_METHOD_TYPES`, `SYNC_WORKERS`.

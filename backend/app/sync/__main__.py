@@ -17,6 +17,7 @@ import argparse
 import logging
 import sys
 import time
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Callable
 
@@ -130,6 +131,35 @@ def sync_contracts(conn) -> None:
     }
     log.info("[contracts] договорів у вибірці: %d", len(ours))
 
+    # 1. Договори, яких ще немає в raw.contracts, тягнемо напряму за id. Це в рази швидше,
+    #    ніж переглядати всю стрічку договорів країни (мільйони записів).
+    have = {r[0] for r in conn.execute("SELECT id FROM raw.contracts")}
+    missing = sorted(ours - have)
+    if missing:
+        direct_started = datetime.now(timezone.utc).isoformat()
+        run_id = store.start_run(conn, "contracts-direct")
+        loaded = 0
+        batch = 400
+        log.info("[contracts-direct] бракує %d договорів, завантажую за id", len(missing))
+        t0 = time.time()
+        try:
+            for i in range(0, len(missing), batch):
+                docs = _fetch_many(f"{settings.prozorro_api}/contracts", missing[i:i + batch])
+                loaded += store.upsert_raw(conn, "contracts", docs)
+                done = min(i + batch, len(missing))
+                store.update_run(conn, run_id, i // batch + 1, done, loaded)
+                rate = done / max(time.time() - t0, 1e-6)
+                log.info("[contracts-direct] %d/%d, збережено %d; %.0f дог/с, лишилось ~%.0f хв",
+                         done, len(missing), loaded, rate, (len(missing) - done) / max(rate, 1e-6) / 60)
+            store.finish_run(conn, run_id, "done")
+        except BaseException as exc:
+            store.finish_run(conn, run_id, "failed", repr(exc)[:2000])
+            raise
+        # Стрічку далі переглядаємо лише від моменту прямого завантаження: старіші зміни вже враховано.
+        store.save_offset(conn, "contracts", direct_started)
+        log.info("[contracts-direct] готово; стрічка договорів продовжиться з %s", direct_started)
+
+    # 2. Стрічка змін — для інкрементальних оновлень (зміни до договорів після завантаження).
     def select(items: list[dict]) -> list[dict]:
         return [i for i in items if i["id"] in ours]
 
