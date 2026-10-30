@@ -47,3 +47,10 @@ GROUP BY tender_id;
 -- Параметри індикатора (пороги тощо) — для відтворюваності й тексту курсової (ANU-13)
 ALTER TABLE analytics.indicators ADD COLUMN IF NOT EXISTS params JSONB;
 ALTER TABLE analytics.indicators ADD COLUMN IF NOT EXISTS level TEXT;   -- tender | lot | contract | buyer-supplier
+
+-- Композитний скор (ANU-14): додаткові колонки
+ALTER TABLE analytics.risk_scores ADD COLUMN IF NOT EXISTS score_simple NUMERIC(6, 3);   -- частка спрацювань серед застосовних, 0–100
+ALTER TABLE analytics.risk_scores ADD COLUMN IF NOT EXISTS n_triggered  INTEGER;
+ALTER TABLE analytics.risk_scores ADD COLUMN IF NOT EXISTS n_applicable INTEGER;
+ALTER TABLE analytics.risk_scores ADD COLUMN IF NOT EXISTS risk_level   TEXT;            -- high | medium | low
+CREATE INDEX IF NOT EXISTS risk_scores_level_idx ON analytics.risk_scores (risk_level);

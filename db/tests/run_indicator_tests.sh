@@ -11,3 +11,5 @@ python3 db/tests/indicators_fixtures.py | $PSQL -q -v ON_ERROR_STOP=1 -d "$DB" >
 $PSQL -q -v ON_ERROR_STOP=1 -d "$DB" -f db/transform/core.sql >/dev/null
 $PSQL -v ON_ERROR_STOP=1 -d "$DB" -f db/indicators/indicators.sql | grep -v '^Time:'
 $PSQL -v ON_ERROR_STOP=1 -d "$DB" -f db/tests/indicators_expected.sql
+$PSQL -v ON_ERROR_STOP=1 -d "$DB" -f db/indicators/scores.sql | grep -v '^Time:'
+$PSQL -v ON_ERROR_STOP=1 -d "$DB" -f db/tests/scores_expected.sql
