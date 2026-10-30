@@ -7,8 +7,8 @@ SELECT risk_level, count(*) AS tenders, min(score) AS min_score, round(avg(score
 FROM analytics.risk_scores GROUP BY 1 ORDER BY min(score) DESC;
 
 \echo '== 2. Розподіл зваженого скору (децилі)'
-SELECT round(percentile_cont(ARRAY[0.1,0.25,0.5,0.75,0.9,0.95,0.99]) WITHIN GROUP (ORDER BY score)::numeric[], 1) AS p10_25_50_75_90_95_99
-FROM analytics.risk_scores;
+SELECT p AS percentile, round(percentile_cont(p) WITHIN GROUP (ORDER BY score)::numeric, 1) AS score
+FROM analytics.risk_scores, unnest(ARRAY[0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99]) AS p GROUP BY p ORDER BY p;
 
 \echo '== 3. AUC на тендерах з міткою ДАСУ (0,5 — випадкове вгадування; 1 — ідеально)'
 WITH lab AS (
