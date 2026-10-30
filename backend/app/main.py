@@ -2,13 +2,15 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
+from app.api import router as api_router
 from app.db import engine
 
 app = FastAPI(
     title="Prozorro Risk Indicators",
     description="Порівняльне оцінювання ризик-індикаторів публічних закупівель (Prozorro, E-Data)",
-    version="0.1.0",
+    version="0.2.0",
 )
+app.include_router(api_router)
 
 
 @app.get("/health")

@@ -237,3 +237,5 @@ data/sync-status.txt
 data/slim.log
 data/*.txt
 data/*.log
+frontend/node_modules/
+frontend/dist/

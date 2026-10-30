@@ -5,7 +5,8 @@
 ## Стек
 
 - **PostgreSQL 16** — сховище (схеми `raw` / `core` / `analytics`)
-- **FastAPI** — бекенд
+- **FastAPI** — бекенд (REST API для інтерфейсу: `backend/app/api.py`)
+- **React + Vite** — веб-інтерфейс (`frontend/`)
 - **Docker Compose** — локальний запуск
 
 ## Структура
@@ -15,7 +16,7 @@ docker-compose.yml     PostgreSQL + бекенд
 .env.example           шаблон змінних оточення
 backend/               FastAPI-застосунок (Python)
   app/main.py          ендпоінт /health (перевіряє з'єднання з БД)
-frontend/              веб-інтерфейс
+frontend/              веб-інтерфейс (React): огляд, список тендерів, картка тендера
 notebooks/             Jupyter-ноутбуки для аналізу даних
 docs/                  матеріали курсової
 db/init/                SQL схеми БД: raw / core / analytics (docs/db-schema.md)
@@ -31,6 +32,7 @@ docker compose up -d --build
 ```
 
 Перевірка: відкрийте http://localhost:8000/health — має бути `"status": "ok"` і перелік схем `raw`, `core`, `analytics`.
+**Веб-інтерфейс: http://localhost:5173** (перший запуск фронтенду встановлює залежності, ~1–2 хв).
 Документація API: http://localhost:8000/docs
 
 База доступна ззовні (DBeaver, pgAdmin, psql) на `localhost:55432`: нестандартний порт, щоб не конфліктувати з іншими локальними PostgreSQL. Змінюється через `POSTGRES_PORT` у `.env`.
