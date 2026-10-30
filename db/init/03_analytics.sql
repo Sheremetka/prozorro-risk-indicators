@@ -43,3 +43,7 @@ FROM core.monitorings
 LEFT JOIN LATERAL unnest(reasons) AS r ON true
 WHERE violation_occurred IS NOT NULL
 GROUP BY tender_id;
+
+-- Параметри індикатора (пороги тощо) — для відтворюваності й тексту курсової (ANU-13)
+ALTER TABLE analytics.indicators ADD COLUMN IF NOT EXISTS params JSONB;
+ALTER TABLE analytics.indicators ADD COLUMN IF NOT EXISTS level TEXT;   -- tender | lot | contract | buyer-supplier
