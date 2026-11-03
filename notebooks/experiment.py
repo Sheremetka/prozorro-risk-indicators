@@ -220,6 +220,33 @@ def main() -> None:
             print(f"  {k}: {v['auc_mean']:.3f} ± {v['auc_sd']:.3f}")
     print(pd.DataFrame(e5["coefficients"]).round(3).to_string(index=False))
 
+    # ---------------- E6: Precision@k і F1 проти базових стратегій
+    yv = lab.y.values
+    strategies = {
+        "скор (ваги ДАСУ)": lab.score.values,
+        "рівні ваги": lab.score_simple.values,
+        "найбільша сума": lab.expected_value.fillna(0).values,
+        "навчена модель (CV)": cross_val_predict(LogisticRegression(C=1.0, max_iter=2000), X_full, yv,
+                                                  cv=StratifiedKFold(5, shuffle=True, random_state=42), method="predict_proba")[:, 1],
+    }
+    ks = [50, 100, 200, 500, 1000]
+    p_at_k = {}
+    for name, sc in strategies.items():
+        # нічиї розбиваємо випадково, щоб великі групи однакових скорів не давали штучного порядку
+        order = np.lexsort((RNG.random(len(sc)), -sc))
+        p_at_k[name] = {k: float(yv[order[:k]].mean()) for k in ks}
+    p_at_k["випадковий вибір"] = {k: float(yv.mean()) for k in ks}
+    f1 = {}
+    for c in CODES:
+        d = lab[lab[c].notna()]
+        tp = ((d[c] == 1) & (d.y == 1)).sum(); fp = ((d[c] == 1) & (d.y == 0)).sum(); fn = ((d[c] == 0) & (d.y == 1)).sum()
+        prec = tp / (tp + fp) if tp + fp else 0; rec = tp / (tp + fn) if tp + fn else 0
+        f1[c] = float(2 * prec * rec / (prec + rec)) if prec + rec else 0.0
+    res["E6"] = {"precision_at_k": p_at_k, "f1": f1, "f1_always_violation": float(2 * yv.mean() / (1 + yv.mean()))}
+    print("\nE6. Precision@k:")
+    print(pd.DataFrame(p_at_k).T.round(3).to_string())
+    print("F1:", {k: round(v, 3) for k, v in f1.items()}, "| F1 «завжди порушення»:", round(res["E6"]["f1_always_violation"], 3))
+
     # ---------------- Рисунки
     # Рис. 1: lift з 95% ДІ
     d = e1.dropna(subset=["lift"]).sort_values("lift")
