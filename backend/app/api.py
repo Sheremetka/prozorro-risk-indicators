@@ -97,8 +97,10 @@ def _norm_code(code: str) -> str:
 
 
 SORTS = {
-    # тендери з < 3 застосовними індикаторами йдуть після надійно оцінених
-    "score": "(CASE WHEN s.n_applicable >= 3 THEN s.score ELSE s.score / 1000 END)",
+    # за рівнем ризику, а всередині рівня — спершу ті, де спрацювало більше індикаторів, потім за скором;
+    # так тендер з 7 спрацюваннями з 9 стоїть вище за тендер з 3 з 3
+    "score": "(CASE s.risk_level WHEN 'high' THEN 3 WHEN 'medium' THEN 2 WHEN 'low' THEN 1 ELSE 0 END) * 1000000"
+             " + coalesce(s.n_triggered, 0) * 1000 + coalesce(s.score, 0)",
     "value": "t.expected_value",
     "date": "t.date_published",
     "triggered": "s.n_triggered",
