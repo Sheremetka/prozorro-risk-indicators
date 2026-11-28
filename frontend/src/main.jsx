@@ -10,6 +10,12 @@ import './styles.css'
 const MetaContext = createContext(null)
 export const useMeta = () => useContext(MetaContext)
 
+const scopeLabel = (regions) => {
+  if (!regions?.length) return 'Київська область'
+  if (regions.length === 1) return regions[0].name
+  return regions.map((r) => r.name.replace(' область', '')).join(' і ') + ' області'
+}
+
 function App() {
   const [meta, setMeta] = useState(null)
   const [error, setError] = useState(null)
@@ -29,7 +35,7 @@ function App() {
             </span>
             Ризики закупівель
           </NavLink>
-          <span className="brand-scope">Київська область, 2024–2025</span>
+          <span className="brand-scope">{scopeLabel(meta?.regions)}, 2024–2025</span>
           <nav>
             <NavLink to="/" end>Огляд</NavLink>
             <NavLink to="/tenders">Тендери</NavLink>

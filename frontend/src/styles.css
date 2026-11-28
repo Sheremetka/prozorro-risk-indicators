@@ -204,3 +204,26 @@ legend { font-weight: 600; font-size: 13px; padding: 0; margin-bottom: 6px; floa
   .freq th:nth-child(4), .freq td:nth-child(4), .freq th:nth-child(5), .freq td:nth-child(5) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.region-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+.region-tabs button {
+  font: inherit;
+  font-size: 14px;
+  padding: 6px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+.region-tabs button:hover { border-color: var(--ink); }
+.region-tabs button.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}

@@ -6,7 +6,7 @@ import { useMeta } from '../main.jsx'
 import { LEVELS, PROCEDURES, fmtCompactMoney, fmtDate, fmtInt } from '../format.js'
 
 const MULTI = ['risk_level', 'indicator', 'procedure']
-const SINGLE = ['q', 'buyer', 'date_from', 'date_to', 'score_min', 'score_max', 'labeled', 'sort', 'order', 'page']
+const SINGLE = ['q', 'buyer', 'region', 'date_from', 'date_to', 'score_min', 'score_max', 'labeled', 'sort', 'order', 'page']
 
 function readParams(sp) {
   const p = {}
@@ -70,6 +70,18 @@ export default function Tenders() {
           </label>
           <button type="submit" className="btn">Знайти</button>
         </form>
+
+        {meta.regions?.length > 1 && (
+          <fieldset>
+            <legend>Регіон</legend>
+            <select value={params.region || ''} onChange={(e) => update({ region: e.target.value })}>
+              <option value="">Усі регіони</option>
+              {meta.regions.map((r) => (
+                <option key={r.name} value={r.name}>{r.name} ({fmtInt(r.tenders)})</option>
+              ))}
+            </select>
+          </fieldset>
+        )}
 
         <fieldset>
           <legend>Рівень ризику</legend>

@@ -68,7 +68,7 @@ DELETE FROM analytics.indicator_results;
 -- Конкурентні процедури (без звітів, переговорних і відбору в рамкових угодах)
 CREATE TEMP TABLE t_scope ON COMMIT DROP AS
 SELECT id, procurement_method_type AS ptype, status, expected_value, currency, buyer_edrpou,
-       tender_period_start, tender_period_end
+       tender_period_start, tender_period_end, region
 FROM core.tenders
 WHERE procurement_method_type IN ('aboveThreshold', 'aboveThresholdUA', 'aboveThresholdEU', 'belowThreshold',
                                   'priceQuotation', 'requestForProposal', 'esco', 'competitiveDialogueUA',
@@ -142,13 +142,14 @@ GROUP BY tender_id;
 
 -- ===================== 3. SHORT_PERIOD =====================
 CREATE TEMP TABLE periods ON COMMIT DROP AS
-SELECT id AS tender_id, ptype, extract(epoch FROM tender_period_end - tender_period_start) / 86400.0 AS days
+SELECT id AS tender_id, region, ptype, extract(epoch FROM tender_period_end - tender_period_start) / 86400.0 AS days
 FROM t_scope
 WHERE tender_period_start IS NOT NULL AND tender_period_end > tender_period_start AND status <> 'cancelled';
 
 CREATE TEMP TABLE period_thr ON COMMIT DROP AS
-SELECT ptype, percentile_cont(0.10) WITHIN GROUP (ORDER BY days) AS p10, count(*) AS n
-FROM periods GROUP BY ptype HAVING count(*) >= 30;
+-- Поріг рахуємо окремо для кожного регіону (ANU-21), щоб регіони не впливали на пороги одне одного
+SELECT region, ptype, percentile_cont(0.10) WITHIN GROUP (ORDER BY days) AS p10, count(*) AS n
+FROM periods GROUP BY region, ptype HAVING count(*) >= 30;
 
 INSERT INTO analytics.indicator_results (tender_id, indicator_code, triggered, value, details)
 SELECT p.tender_id, 'SHORT_PERIOD', p.days < t.p10, round(p.days::numeric, 2),
@@ -156,7 +157,7 @@ SELECT p.tender_id, 'SHORT_PERIOD', p.days < t.p10, round(p.days::numeric, 2),
            'explanation', CASE WHEN p.days < t.p10
                THEN format('Строк подання — %s дн., коротше, ніж у 90%% закупівель цього типу (%s дн.).', round(p.days::numeric, 1), round(t.p10::numeric, 1))
                ELSE format('Строк подання — %s дн.', round(p.days::numeric, 1)) END)
-FROM periods p JOIN period_thr t USING (ptype);
+FROM periods p JOIN period_thr t ON t.ptype = p.ptype AND t.region IS NOT DISTINCT FROM p.region;
 
 -- ===================== 4. ALL_REJECTED_BUT_WINNER =====================
 INSERT INTO analytics.indicator_results (tender_id, indicator_code, triggered, value, details)

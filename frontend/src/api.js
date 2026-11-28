@@ -16,7 +16,7 @@ async function get(path, params) {
 
 export const api = {
   meta: () => get('/api/meta'),
-  overview: () => get('/api/overview'),
+  overview: (params) => get('/api/overview', params),
   tenders: (params) => get('/api/tenders', params),
   tender: (id) => get(`/api/tenders/${encodeURIComponent(id)}`),
 }

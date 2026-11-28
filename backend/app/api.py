@@ -41,6 +41,10 @@ def meta():
         """SELECT procurement_method_type AS code, count(*) AS tenders FROM core.tenders
            GROUP BY 1 ORDER BY 2 DESC"""
     )
+    regions = _rows(
+        """SELECT region AS name, count(*) AS tenders FROM core.tenders
+           WHERE region IS NOT NULL GROUP BY 1 ORDER BY 2 DESC"""
+    )
     years = _rows(
         """SELECT DISTINCT extract(year FROM date_published)::int AS year FROM core.tenders
            WHERE date_published IS NOT NULL ORDER BY 1"""
@@ -48,38 +52,45 @@ def meta():
     return {
         "indicators": [_clean(r) for r in indicators],
         "procedures": procedures,
+        "regions": regions,
         "years": [r["year"] for r in years],
         "risk_levels": ["high", "medium", "low"],
     }
 
 
 @router.get("/overview")
-def overview():
+def overview(region: str | None = Query(None, description="Регіон замовника; без нього — усі регіони")):
     """Дашборд: обсяги, рівні ризику, частота кожного індикатора, зв'язок з висновками ДАСУ."""
+    rp = {"region": region}
+    reg = "(CAST(:region AS text) IS NULL OR t.region = :region)"
     totals = _rows(
-        """SELECT (SELECT count(*) FROM core.tenders) AS tenders,
-                  (SELECT count(*) FROM analytics.risk_scores) AS scored,
-                  (SELECT count(*) FROM analytics.tender_labels) AS labeled,
-                  (SELECT count(*) FROM analytics.tender_labels WHERE violation) AS labeled_violation,
-                  (SELECT min(date_published)::date FROM core.tenders) AS date_from,
-                  (SELECT max(date_published)::date FROM core.tenders) AS date_to"""
+        f"""SELECT (SELECT count(*) FROM core.tenders t WHERE {reg}) AS tenders,
+                  (SELECT count(*) FROM analytics.risk_scores s JOIN core.tenders t ON t.id = s.tender_id WHERE {reg}) AS scored,
+                  (SELECT count(*) FROM analytics.tender_labels l JOIN core.tenders t ON t.id = l.tender_id WHERE {reg}) AS labeled,
+                  (SELECT count(*) FROM analytics.tender_labels l JOIN core.tenders t ON t.id = l.tender_id WHERE l.violation AND {reg}) AS labeled_violation,
+                  (SELECT min(date_published)::date FROM core.tenders t WHERE {reg}) AS date_from,
+                  (SELECT max(date_published)::date FROM core.tenders t WHERE {reg}) AS date_to""",
+        **rp,
     )[0]
     levels = _rows(
-        """SELECT risk_level, count(*) AS tenders, round(avg(score), 1) AS avg_score
-           FROM analytics.risk_scores GROUP BY 1"""
+        f"""SELECT s.risk_level, count(*) AS tenders, round(avg(s.score), 1) AS avg_score
+           FROM analytics.risk_scores s JOIN core.tenders t ON t.id = s.tender_id WHERE {reg} GROUP BY 1""",
+        **rp,
     )
     indicators = _rows(
-        """SELECT i.code, i.name, i.weight,
+        f"""SELECT i.code, i.name, i.weight,
                   count(r.*) AS applicable,
                   count(r.*) FILTER (WHERE r.triggered) AS triggered,
                   round(100.0 * count(r.*) FILTER (WHERE r.triggered) / nullif(count(r.*), 0), 1) AS pct,
                   round(100.0 * count(*) FILTER (WHERE r.triggered AND l.violation) / nullif(count(*) FILTER (WHERE l.violation), 0), 1) AS pct_violation,
                   round(100.0 * count(*) FILTER (WHERE r.triggered AND NOT l.violation) / nullif(count(*) FILTER (WHERE NOT l.violation), 0), 1) AS pct_clean
            FROM analytics.indicators i
-           LEFT JOIN analytics.indicator_results r ON r.indicator_code = i.code
+           LEFT JOIN (SELECT r.* FROM analytics.indicator_results r JOIN core.tenders t ON t.id = r.tender_id
+                      WHERE {reg}) r ON r.indicator_code = i.code
            LEFT JOIN analytics.tender_labels l ON l.tender_id = r.tender_id
            GROUP BY i.code, i.name, i.weight
-           ORDER BY pct DESC NULLS LAST"""
+           ORDER BY pct DESC NULLS LAST""",
+        **rp,
     )
     return {
         "totals": _clean(totals),
@@ -111,6 +122,7 @@ SORTS = {
 def tenders(
     q: str | None = Query(None, description="Код тендера (UA-…) або частина назви"),
     buyer: str | None = Query(None, description="ЄДРПОУ або частина назви замовника"),
+    region: str | None = Query(None, description="Регіон замовника"),
     risk_level: list[Literal["high", "medium", "low"]] = Query(default_factory=list),
     indicator: list[str] = Query(default_factory=list, description="Спрацювали всі вказані індикатори"),
     procedure: list[str] = Query(default_factory=list),
@@ -137,6 +149,9 @@ def tenders(
         else:
             where.append("t.title ILIKE :q_like")
             p["q_like"] = f"%{q}%"
+    if region:
+        where.append("t.region = :region")
+        p["region"] = region
     if buyer:
         buyer = buyer.strip()
         if buyer.isdigit():

@@ -6,6 +6,7 @@
     python -m app.sync monitorings  # моніторинги ДАСУ для збережених тендерів
     python -m app.sync contracts    # договори (зі змінами) для збережених тендерів
     python -m app.sync status       # що вже завантажено
+    python -m app.sync all --region "Львівська область"   # дозавантажити новий регіон
 
 Інкрементальність: після кожної сторінки стрічки offset зберігається в raw.sync_state,
 тож перерваний запуск продовжиться з того ж місця, а повторний — підтягне лише нові зміни.
@@ -80,8 +81,12 @@ def _run_feed(
         raise
 
 
-def sync_tenders(conn) -> None:
-    region = settings.sync_region
+def sync_tenders(conn, region: str | None = None) -> None:
+    """Без region — звичайний інкрементальний прохід стрічки для всіх регіонів вибірки.
+    З region — дозавантаження нового регіону: окремий offset «tenders:<регіон>»,
+    стрічка з sync_start, тож основний offset не зсувається."""
+    regions = {region} if region else settings.sync_regions_set
+    feed = f"tenders:{region}" if region else "tenders"
     years = settings.sync_years_set
     excluded = settings.sync_excluded_types
 
@@ -89,7 +94,7 @@ def sync_tenders(conn) -> None:
         out = []
         for it in items:
             addr = (it.get("procuringEntity") or {}).get("address") or {}
-            if addr.get("region") != region:
+            if addr.get("region") not in regions:
                 continue
             if (it.get("dateCreated") or "")[:4] not in years:
                 continue
@@ -99,7 +104,7 @@ def sync_tenders(conn) -> None:
         return out
 
     _run_feed(
-        conn, "tenders", f"{settings.prozorro_api}/tenders",
+        conn, feed, f"{settings.prozorro_api}/tenders",
         "procuringEntity,procurementMethodType,dateCreated,status",
         select, "tenders", f"{settings.prozorro_api}/tenders", settings.sync_start,
     )
@@ -190,6 +195,7 @@ JOBS = {"tenders": sync_tenders, "monitorings": sync_monitorings, "contracts": s
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.sync", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("job", choices=["all", "status", *JOBS])
+    parser.add_argument("--region", help="дозавантажити тендери одного нового регіону з sync_start (окремий offset)")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
 
@@ -197,11 +203,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.job == "status":
             status(conn)
             return 0
-        log.info("Вибірка: %s, роки %s, без типів %s", settings.sync_region, sorted(settings.sync_years_set), sorted(settings.sync_excluded_types))
+        log.info("Вибірка: %s, роки %s, без типів %s", args.region or sorted(settings.sync_regions_set), sorted(settings.sync_years_set), sorted(settings.sync_excluded_types))
         jobs = list(JOBS) if args.job == "all" else [args.job]
         try:
             for job in jobs:
-                JOBS[job](conn)
+                if job == "tenders" and args.region:
+                    sync_tenders(conn, args.region)
+                else:
+                    JOBS[job](conn)
         except KeyboardInterrupt:
             return 130
         print()

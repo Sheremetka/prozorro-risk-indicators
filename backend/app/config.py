@@ -12,7 +12,8 @@ class Settings(BaseSettings):
     prozorro_audit_api: str = "https://audit-api.prozorro.gov.ua/api/2.5"
 
     # Вибірка дослідження (docs/sample-selection.md)
-    sync_region: str = "Київська область"
+    # Регіони замовника через кому (ANU-21: додано Львівську область)
+    sync_regions: str = "Київська область,Львівська область"
     sync_years: str = "2024,2025"               # рік створення тендера
     # З якої дати змін починати стрічку при першому запуску
     sync_start: str = "2024-01-01T00:00:00+02:00"
@@ -21,6 +22,10 @@ class Settings(BaseSettings):
 
     sync_workers: int = 8                        # паралельних запитів за картками
     sync_page_limit: int = 1000                  # записів на сторінку стрічки
+
+    @property
+    def sync_regions_set(self) -> set[str]:
+        return {r.strip() for r in self.sync_regions.split(",") if r.strip()}
 
     @property
     def sync_years_set(self) -> set[str]:

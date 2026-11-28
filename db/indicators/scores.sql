@@ -31,8 +31,10 @@ FROM (SELECT r.tender_id, r.indicator_code, r.triggered, i.weight,
 GROUP BY tender_id;
 
 WITH ranked AS (
-    SELECT tender_id, percent_rank() OVER (ORDER BY score DESC) AS pr
-    FROM analytics.risk_scores WHERE n_applicable >= 3
+    -- Рівні ризику — у межах свого регіону (ANU-21): топ-10% Київщини і топ-10% Львівщини
+    SELECT s.tender_id, percent_rank() OVER (PARTITION BY t.region ORDER BY s.score DESC) AS pr
+    FROM analytics.risk_scores s JOIN core.tenders t ON t.id = s.tender_id
+    WHERE s.n_applicable >= 3
 )
 UPDATE analytics.risk_scores s
 SET risk_level = CASE WHEN r.pr < 0.10 THEN 'high' WHEN r.pr < 0.30 THEN 'medium' ELSE 'low' END
