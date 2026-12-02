@@ -1,0 +1,82 @@
+Регіон: Львівська область
+Тендерів 61960, з міткою 1168 (порушення 780, без 388)
+
+E1. Індикатори на тендерах з міткою
+                          name  applicable  triggered  rate_violation  rate_clean  lift  lift_lo  lift_hi  precision  p_value
+                  Один учасник        1139        644           0.605       0.485 1.246    1.107    1.403      0.716    0.000
+                   Мала знижка        1139        524           0.465       0.451 1.030    0.900    1.179      0.676    0.705
+        Короткий строк подання        1154        104           0.091       0.088 1.039    0.703    1.536      0.673    0.913
+Відхилено всіх, крім переможця         505        270           0.500       0.589 0.849    0.722    0.998      0.570    0.055
+  Відхилено дешевшу пропозицію         505        317           0.614       0.650 0.944    0.825    1.081      0.596    0.451
+       Відхилено ≥2 пропозицій         221        123           0.529       0.605 0.874    0.690    1.106      0.602    0.326
+          Постійний переможець        1139        120           0.096       0.125 0.768    0.544    1.085      0.608    0.151
+       Зростання суми договору        1123         36           0.020       0.056 0.360    0.188    0.689      0.417    0.002
+              Часті зміни ціни        1123          3           0.004       0.000   NaN      NaN      NaN      1.000    0.555
+     Пізнє підписання договору        1123         62           0.040       0.085 0.472    0.291    0.764      0.484    0.003
+
+E2. AUC композитного скору (95% бутстреп-ДІ)
+  усі (n=1168): weighted=0.439 [0.405; 0.476], simple=0.463 [0.430; 0.498], n_triggered=0.446 [0.412; 0.478], log_value=0.378 [0.345; 0.414]
+  відкриті торги (n=1134): weighted=0.439 [0.402; 0.474], simple=0.463 [0.429; 0.500], n_triggered=0.444 [0.410; 0.478], log_value=0.381 [0.344; 0.414]
+
+E3. Часовий зсув: {
+ "with_contract": 1123,
+ "signed_after_monitoring_start": 159,
+ "share_signed_after": 0.14158504007123776,
+ "first_change_after_monitoring_start": 0.6611111111111111,
+ "median_days_mon_minus_signed": 13.0,
+ "contract_increase_triggered": 36,
+ "contract_increase_event_after_mon_share": 0.8611111111111112,
+ "late_contract_triggered": 62,
+ "late_contract_event_after_mon_share": 0.4838709677419355,
+ "frequent_price_changes_triggered": 3,
+ "frequent_price_changes_event_after_mon_share": 0.6666666666666666
+}
+                      code  applicable  triggered  rate_violation  rate_clean  lift  p_value
+         contract_increase        1123         36           0.020       0.056 0.360    0.002
+     contract_increase_pre        1123          5           0.003       0.008 0.336    0.341
+             late_contract        1123         62           0.040       0.085 0.472    0.003
+         late_contract_pre        1123         32           0.024       0.037 0.647    0.254
+    frequent_price_changes        1123          3           0.004       0.000   NaN    0.555
+frequent_price_changes_pre        1123          1           0.001       0.000   NaN    1.000
+
+E4. Відбір на моніторинг: n=22804, на моніторингу 1089; AUC скору 0.581, AUC вартості 0.814
+                   code                           name  rate_monitored  rate_not  lift
+             single_bid                   Один учасник           0.579     0.706 0.820
+           low_discount                    Мала знижка           0.459     0.442 1.038
+           short_period         Короткий строк подання           0.090     0.096 0.940
+all_rejected_but_winner Відхилено всіх, крім переможця           0.534     0.172 3.111
+       cheaper_rejected   Відхилено дешевшу пропозицію           0.618     0.223 2.770
+      multiple_rejected        Відхилено ≥2 пропозицій           0.542     0.061 8.932
+        frequent_winner           Постійний переможець           0.108     0.149 0.727
+      contract_increase        Зростання суми договору           0.033     0.046 0.716
+ frequent_price_changes               Часті зміни ціни           0.003     0.008 0.352
+          late_contract      Пізнє підписання договору           0.057     0.026 2.184
+
+E5. Крос-валідація (5×10), AUC:
+  індикатори: 0.575 ± 0.041
+  індикатори + застосовність + вартість + тип: 0.657 ± 0.029
+  лише вартість: 0.623 ± 0.031
+  ваги ДАСУ (скор): 0.439 ± 0.036
+  рівні ваги: 0.463 ± 0.039
+                   code                           name   coef  odds_ratio  dasu_weight
+             single_bid                   Один учасник  0.354       1.425          0.3
+           low_discount                    Мала знижка -0.102       0.903          0.2
+           short_period         Короткий строк подання -0.014       0.986          0.2
+all_rejected_but_winner Відхилено всіх, крім переможця -0.337       0.714          0.5
+       cheaper_rejected   Відхилено дешевшу пропозицію  0.104       1.109          0.4
+      multiple_rejected        Відхилено ≥2 пропозицій -0.083       0.920          0.3
+        frequent_winner           Постійний переможець -0.258       0.773          0.3
+      contract_increase        Зростання суми договору -0.878       0.416          0.5
+ frequent_price_changes               Часті зміни ціни  0.550       1.734          0.3
+          late_contract      Пізнє підписання договору -0.726       0.484          0.5
+
+E6. Precision@k:
+                      50     100    200    500    1000
+скор (ваги ДАСУ)     0.600  0.570  0.575  0.598  0.668
+рівні ваги           0.600  0.660  0.615  0.636  0.666
+найбільша сума       0.620  0.570  0.505  0.556  0.655
+навчена модель (CV)  0.860  0.840  0.840  0.794  0.698
+випадковий вибір     0.668  0.668  0.668  0.668  0.668
+F1: {'single_bid': 0.656, 'low_discount': 0.551, 'short_period': 0.161, 'all_rejected_but_winner': 0.533, 'cheaper_rejected': 0.605, 'multiple_rejected': 0.563, 'frequent_winner': 0.166, 'contract_increase': 0.038, 'frequent_price_changes': 0.008, 'late_contract': 0.074} | F1 «завжди порушення»: 0.801
+
+Збережено: /home/claude/prozorro-risk-indicators/docs/experiment-lviv

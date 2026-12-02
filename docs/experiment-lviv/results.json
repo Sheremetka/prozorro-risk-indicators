@@ -1,0 +1,777 @@
+{
+ "region": "Львівська область",
+ "n_tenders": 61960,
+ "n_labeled": 1168,
+ "n_violation": 780,
+ "n_clean": 388,
+ "E1": [
+  {
+   "code": "single_bid",
+   "name": "Один учасник",
+   "applicable": 1139,
+   "triggered": 644,
+   "rate_violation": 0.605,
+   "rate_clean": 0.4854,
+   "lift": 1.2463,
+   "lift_lo": 1.1068,
+   "lift_hi": 1.4034,
+   "precision": 0.7158,
+   "precision_lo": 0.6798,
+   "precision_hi": 0.7493,
+   "recall": 0.605,
+   "base_rate": 0.669,
+   "p_value": 0.0001,
+   "base_rate_all": 0.6678
+  },
+  {
+   "code": "low_discount",
+   "name": "Мала знижка",
+   "applicable": 1139,
+   "triggered": 524,
+   "rate_violation": 0.4646,
+   "rate_clean": 0.4509,
+   "lift": 1.0302,
+   "lift_lo": 0.9002,
+   "lift_hi": 1.1791,
+   "precision": 0.6756,
+   "precision_lo": 0.6343,
+   "precision_hi": 0.7143,
+   "recall": 0.4646,
+   "base_rate": 0.669,
+   "p_value": 0.7047,
+   "base_rate_all": 0.6678
+  },
+  {
+   "code": "short_period",
+   "name": "Короткий строк подання",
+   "applicable": 1154,
+   "triggered": 104,
+   "rate_violation": 0.0913,
+   "rate_clean": 0.0879,
+   "lift": 1.0388,
+   "lift_lo": 0.7026,
+   "lift_hi": 1.5359,
+   "precision": 0.6731,
+   "precision_lo": 0.5782,
+   "precision_hi": 0.7557,
+   "recall": 0.0913,
+   "base_rate": 0.6646,
+   "p_value": 0.9135,
+   "base_rate_all": 0.6678
+  },
+  {
+   "code": "all_rejected_but_winner",
+   "name": "Відхилено всіх, крім переможця",
+   "applicable": 505,
+   "triggered": 270,
+   "rate_violation": 0.5,
+   "rate_clean": 0.5888,
+   "lift": 0.8491,
+   "lift_lo": 0.7225,
+   "lift_hi": 0.998,
+   "precision": 0.5704,
+   "precision_lo": 0.5107,
+   "precision_hi": 0.628,
+   "recall": 0.5,
+   "base_rate": 0.6099,
+   "p_value": 0.0551,
+   "base_rate_all": 0.6678
+  },
+  {
+   "code": "cheaper_rejected",
+   "name": "Відхилено дешевшу пропозицію",
+   "applicable": 505,
+   "triggered": 317,
+   "rate_violation": 0.6136,
+   "rate_clean": 0.6497,
+   "lift": 0.9444,
+   "lift_lo": 0.8247,
+   "lift_hi": 1.0815,
+   "precision": 0.5962,
+   "precision_lo": 0.5414,
+   "precision_hi": 0.6488,
+   "recall": 0.6136,
+   "base_rate": 0.6099,
+   "p_value": 0.4506,
+   "base_rate_all": 0.6678
+  },
+  {
+   "code": "multiple_rejected",
+   "name": "Відхилено ≥2 пропозицій",
+   "applicable": 221,
+   "triggered": 123,
+   "rate_violation": 0.5286,
+   "rate_clean": 0.6049,
+   "lift": 0.8738,
+   "lift_lo": 0.6904,
+   "lift_hi": 1.1057,
+   "precision": 0.6016,
+   "precision_lo": 0.5133,
+   "precision_hi": 0.6838,
+   "recall": 0.5286,
+   "base_rate": 0.6335,
+   "p_value": 0.3255,
+   "base_rate_all": 0.6678
+  },
+  {
+   "code": "frequent_winner",
+   "name": "Постійний переможець",
+   "applicable": 1139,
+   "triggered": 120,
+   "rate_violation": 0.0958,
+   "rate_clean": 0.1247,
+   "lift": 0.7684,
+   "lift_lo": 0.5441,
+   "lift_hi": 1.0852,
+   "precision": 0.6083,
+   "precision_lo": 0.5189,
+   "precision_hi": 0.691,
+   "recall": 0.0958,
+   "base_rate": 0.669,
+   "p_value": 0.151,
+   "base_rate_all": 0.6678
+  },
+  {
+   "code": "contract_increase",
+   "name": "Зростання суми договору",
+   "applicable": 1123,
+   "triggered": 36,
+   "rate_violation": 0.0201,
+   "rate_clean": 0.0559,
+   "lift": 0.3595,
+   "lift_lo": 0.1875,
+   "lift_hi": 0.6893,
+   "precision": 0.4167,
+   "precision_lo": 0.2714,
+   "precision_hi": 0.578,
+   "recall": 0.0201,
+   "base_rate": 0.6652,
+   "p_value": 0.002,
+   "base_rate_all": 0.6678
+  },
+  {
+   "code": "frequent_price_changes",
+   "name": "Часті зміни ціни",
+   "applicable": 1123,
+   "triggered": 3,
+   "rate_violation": 0.004,
+   "rate_clean": 0.0,
+   "lift": NaN,
+   "lift_lo": NaN,
+   "lift_hi": NaN,
+   "precision": 1.0,
+   "precision_lo": 0.4385,
+   "precision_hi": 1.0,
+   "recall": 0.004,
+   "base_rate": 0.6652,
+   "p_value": 0.555,
+   "base_rate_all": 0.6678
+  },
+  {
+   "code": "late_contract",
+   "name": "Пізнє підписання договору",
+   "applicable": 1123,
+   "triggered": 62,
+   "rate_violation": 0.0402,
+   "rate_clean": 0.0851,
+   "lift": 0.4719,
+   "lift_lo": 0.2913,
+   "lift_hi": 0.7645,
+   "precision": 0.4839,
+   "precision_lo": 0.3641,
+   "precision_hi": 0.6055,
+   "recall": 0.0402,
+   "base_rate": 0.6652,
+   "p_value": 0.0033,
+   "base_rate_all": 0.6678
+  }
+ ],
+ "E1_open": [
+  {
+   "code": "single_bid",
+   "name": "Один учасник",
+   "applicable": 1105,
+   "triggered": 638,
+   "rate_violation": 0.6206,
+   "rate_clean": 0.4905,
+   "lift": 1.2653,
+   "lift_lo": 1.1239,
+   "lift_hi": 1.4246,
+   "precision": 0.7179,
+   "precision_lo": 0.6817,
+   "precision_hi": 0.7514,
+   "recall": 0.6206,
+   "base_rate": 0.6679,
+   "p_value": 0.0,
+   "base_rate_all": 0.6667
+  },
+  {
+   "code": "low_discount",
+   "name": "Мала знижка",
+   "applicable": 1105,
+   "triggered": 506,
+   "rate_violation": 0.4661,
+   "rate_clean": 0.4414,
+   "lift": 1.056,
+   "lift_lo": 0.9193,
+   "lift_hi": 1.213,
+   "precision": 0.6798,
+   "precision_lo": 0.638,
+   "precision_hi": 0.719,
+   "recall": 0.4661,
+   "base_rate": 0.6679,
+   "p_value": 0.4426,
+   "base_rate_all": 0.6667
+  },
+  {
+   "code": "short_period",
+   "name": "Короткий строк подання",
+   "applicable": 1120,
+   "triggered": 99,
+   "rate_violation": 0.0888,
+   "rate_clean": 0.0875,
+   "lift": 1.0148,
+   "lift_lo": 0.6809,
+   "lift_hi": 1.5125,
+   "precision": 0.6667,
+   "precision_lo": 0.5691,
+   "precision_hi": 0.7518,
+   "recall": 0.0888,
+   "base_rate": 0.6634,
+   "p_value": 1.0,
+   "base_rate_all": 0.6667
+  },
+  {
+   "code": "all_rejected_but_winner",
+   "name": "Відхилено всіх, крім переможця",
+   "applicable": 477,
+   "triggered": 253,
+   "rate_violation": 0.4983,
+   "rate_clean": 0.5789,
+   "lift": 0.8606,
+   "lift_lo": 0.7276,
+   "lift_hi": 1.0179,
+   "precision": 0.5652,
+   "precision_lo": 0.5036,
+   "precision_hi": 0.6249,
+   "recall": 0.4983,
+   "base_rate": 0.6017,
+   "p_value": 0.092,
+   "base_rate_all": 0.6667
+  },
+  {
+   "code": "cheaper_rejected",
+   "name": "Відхилено дешевшу пропозицію",
+   "applicable": 477,
+   "triggered": 293,
+   "rate_violation": 0.5958,
+   "rate_clean": 0.6421,
+   "lift": 0.9279,
+   "lift_lo": 0.8046,
+   "lift_hi": 1.0702,
+   "precision": 0.5836,
+   "precision_lo": 0.5264,
+   "precision_hi": 0.6386,
+   "recall": 0.5958,
+   "base_rate": 0.6017,
+   "p_value": 0.3372,
+   "base_rate_all": 0.6667
+  },
+  {
+   "code": "multiple_rejected",
+   "name": "Відхилено ≥2 пропозицій",
+   "applicable": 205,
+   "triggered": 110,
+   "rate_violation": 0.4921,
+   "rate_clean": 0.6076,
+   "lift": 0.8099,
+   "lift_lo": 0.6302,
+   "lift_hi": 1.0407,
+   "precision": 0.5636,
+   "precision_lo": 0.4704,
+   "precision_hi": 0.6526,
+   "recall": 0.4921,
+   "base_rate": 0.6146,
+   "p_value": 0.1155,
+   "base_rate_all": 0.6667
+  },
+  {
+   "code": "frequent_winner",
+   "name": "Постійний переможець",
+   "applicable": 1105,
+   "triggered": 118,
+   "rate_violation": 0.0962,
+   "rate_clean": 0.1281,
+   "lift": 0.7512,
+   "lift_lo": 0.5312,
+   "lift_hi": 1.0625,
+   "precision": 0.6017,
+   "precision_lo": 0.5115,
+   "precision_hi": 0.6855,
+   "recall": 0.0962,
+   "base_rate": 0.6679,
+   "p_value": 0.1206,
+   "base_rate_all": 0.6667
+  },
+  {
+   "code": "contract_increase",
+   "name": "Зростання суми договору",
+   "applicable": 1089,
+   "triggered": 36,
+   "rate_violation": 0.0207,
+   "rate_clean": 0.0574,
+   "lift": 0.3616,
+   "lift_lo": 0.1887,
+   "lift_hi": 0.693,
+   "precision": 0.4167,
+   "precision_lo": 0.2714,
+   "precision_hi": 0.578,
+   "recall": 0.0207,
+   "base_rate": 0.6639,
+   "p_value": 0.0021,
+   "base_rate_all": 0.6667
+  },
+  {
+   "code": "frequent_price_changes",
+   "name": "Часті зміни ціни",
+   "applicable": 1089,
+   "triggered": 3,
+   "rate_violation": 0.0041,
+   "rate_clean": 0.0,
+   "lift": NaN,
+   "lift_lo": NaN,
+   "lift_hi": NaN,
+   "precision": 1.0,
+   "precision_lo": 0.4385,
+   "precision_hi": 1.0,
+   "recall": 0.0041,
+   "base_rate": 0.6639,
+   "p_value": 0.555,
+   "base_rate_all": 0.6667
+  },
+  {
+   "code": "late_contract",
+   "name": "Пізнє підписання договору",
+   "applicable": 1089,
+   "triggered": 62,
+   "rate_violation": 0.0415,
+   "rate_clean": 0.0874,
+   "lift": 0.4746,
+   "lift_lo": 0.2931,
+   "lift_hi": 0.7685,
+   "precision": 0.4839,
+   "precision_lo": 0.3641,
+   "precision_hi": 0.6055,
+   "recall": 0.0415,
+   "base_rate": 0.6639,
+   "p_value": 0.0033,
+   "base_rate_all": 0.6667
+  }
+ ],
+ "E2": {
+  "усі": {
+   "n": 1168,
+   "weighted": [
+    0.43879692043351837,
+    0.40500690020584823,
+    0.4759049743061196
+   ],
+   "simple": [
+    0.46280399154110496,
+    0.42967879294615136,
+    0.49757655473798834
+   ],
+   "n_triggered": [
+    0.44574246629659,
+    0.4119972018039029,
+    0.47797168911347415
+   ],
+   "log_value": [
+    0.3777854877081681,
+    0.34500786463762123,
+    0.41386687614954554
+   ]
+  },
+  "відкриті торги": {
+   "n": 1134,
+   "weighted": [
+    0.4386442848744436,
+    0.40196688617596316,
+    0.4743548048567807
+   ],
+   "simple": [
+    0.4634371238207217,
+    0.42909307451115825,
+    0.49957263829353704
+   ],
+   "n_triggered": [
+    0.4436325970717505,
+    0.40962513983205645,
+    0.4781626811340985
+   ],
+   "log_value": [
+    0.38055345595028134,
+    0.34434642874325616,
+    0.41443464253983087
+   ]
+  }
+ },
+ "E3": {
+  "timing": {
+   "with_contract": 1123,
+   "signed_after_monitoring_start": 159,
+   "share_signed_after": 0.14158504007123776,
+   "first_change_after_monitoring_start": 0.6611111111111111,
+   "median_days_mon_minus_signed": 13.0,
+   "contract_increase_triggered": 36,
+   "contract_increase_event_after_mon_share": 0.8611111111111112,
+   "late_contract_triggered": 62,
+   "late_contract_event_after_mon_share": 0.4838709677419355,
+   "frequent_price_changes_triggered": 3,
+   "frequent_price_changes_event_after_mon_share": 0.6666666666666666
+  },
+  "indicators": [
+   {
+    "code": "contract_increase",
+    "name": "Зростання суми договору",
+    "applicable": 1123,
+    "triggered": 36,
+    "rate_violation": 0.0201,
+    "rate_clean": 0.0559,
+    "lift": 0.3595,
+    "lift_lo": 0.1875,
+    "lift_hi": 0.6893,
+    "precision": 0.4167,
+    "precision_lo": 0.2714,
+    "precision_hi": 0.578,
+    "recall": 0.0201,
+    "base_rate": 0.6652,
+    "p_value": 0.002,
+    "base_rate_all": 0.6678
+   },
+   {
+    "code": "contract_increase_pre",
+    "name": "contract_increase_pre",
+    "applicable": 1123,
+    "triggered": 5,
+    "rate_violation": 0.0027,
+    "rate_clean": 0.008,
+    "lift": 0.3356,
+    "lift_lo": 0.0563,
+    "lift_hi": 1.9997,
+    "precision": 0.4,
+    "precision_lo": 0.1176,
+    "precision_hi": 0.7693,
+    "recall": 0.0027,
+    "base_rate": 0.6652,
+    "p_value": 0.3413,
+    "base_rate_all": 0.6678
+   },
+   {
+    "code": "late_contract",
+    "name": "Пізнє підписання договору",
+    "applicable": 1123,
+    "triggered": 62,
+    "rate_violation": 0.0402,
+    "rate_clean": 0.0851,
+    "lift": 0.4719,
+    "lift_lo": 0.2913,
+    "lift_hi": 0.7645,
+    "precision": 0.4839,
+    "precision_lo": 0.3641,
+    "precision_hi": 0.6055,
+    "recall": 0.0402,
+    "base_rate": 0.6652,
+    "p_value": 0.0033,
+    "base_rate_all": 0.6678
+   },
+   {
+    "code": "late_contract_pre",
+    "name": "late_contract_pre",
+    "applicable": 1123,
+    "triggered": 32,
+    "rate_violation": 0.0241,
+    "rate_clean": 0.0372,
+    "lift": 0.6472,
+    "lift_lo": 0.3255,
+    "lift_hi": 1.2869,
+    "precision": 0.5625,
+    "precision_lo": 0.3933,
+    "precision_hi": 0.7183,
+    "recall": 0.0241,
+    "base_rate": 0.6652,
+    "p_value": 0.2538,
+    "base_rate_all": 0.6678
+   },
+   {
+    "code": "frequent_price_changes",
+    "name": "Часті зміни ціни",
+    "applicable": 1123,
+    "triggered": 3,
+    "rate_violation": 0.004,
+    "rate_clean": 0.0,
+    "lift": NaN,
+    "lift_lo": NaN,
+    "lift_hi": NaN,
+    "precision": 1.0,
+    "precision_lo": 0.4385,
+    "precision_hi": 1.0,
+    "recall": 0.004,
+    "base_rate": 0.6652,
+    "p_value": 0.555,
+    "base_rate_all": 0.6678
+   },
+   {
+    "code": "frequent_price_changes_pre",
+    "name": "frequent_price_changes_pre",
+    "applicable": 1123,
+    "triggered": 1,
+    "rate_violation": 0.0013,
+    "rate_clean": 0.0,
+    "lift": NaN,
+    "lift_lo": NaN,
+    "lift_hi": NaN,
+    "precision": 1.0,
+    "precision_lo": 0.2065,
+    "precision_hi": 1.0,
+    "recall": 0.0013,
+    "base_rate": 0.6652,
+    "p_value": 1.0,
+    "base_rate_all": 0.6678
+   }
+  ]
+ },
+ "E4": {
+  "n": 22804,
+  "monitored": 1089,
+  "auc_score": [
+   0.5814625648611372,
+   0.5644837006627155,
+   0.5985169261529818
+  ],
+  "auc_log_value": [
+   0.8138736283776369,
+   0.803641712924556,
+   0.8246489348533665
+  ],
+  "indicators": [
+   {
+    "code": "single_bid",
+    "name": "Один учасник",
+    "rate_monitored": 0.5794,
+    "rate_not": 0.7064,
+    "lift": 0.8202
+   },
+   {
+    "code": "low_discount",
+    "name": "Мала знижка",
+    "rate_monitored": 0.4591,
+    "rate_not": 0.4421,
+    "lift": 1.0385
+   },
+   {
+    "code": "short_period",
+    "name": "Короткий строк подання",
+    "rate_monitored": 0.09,
+    "rate_not": 0.0957,
+    "lift": 0.9399
+   },
+   {
+    "code": "all_rejected_but_winner",
+    "name": "Відхилено всіх, крім переможця",
+    "rate_monitored": 0.5342,
+    "rate_not": 0.1717,
+    "lift": 3.1108
+   },
+   {
+    "code": "cheaper_rejected",
+    "name": "Відхилено дешевшу пропозицію",
+    "rate_monitored": 0.6175,
+    "rate_not": 0.223,
+    "lift": 2.7697
+   },
+   {
+    "code": "multiple_rejected",
+    "name": "Відхилено ≥2 пропозицій",
+    "rate_monitored": 0.5423,
+    "rate_not": 0.0607,
+    "lift": 8.9318
+   },
+   {
+    "code": "frequent_winner",
+    "name": "Постійний переможець",
+    "rate_monitored": 0.1084,
+    "rate_not": 0.149,
+    "lift": 0.7273
+   },
+   {
+    "code": "contract_increase",
+    "name": "Зростання суми договору",
+    "rate_monitored": 0.0331,
+    "rate_not": 0.0462,
+    "lift": 0.7157
+   },
+   {
+    "code": "frequent_price_changes",
+    "name": "Часті зміни ціни",
+    "rate_monitored": 0.0028,
+    "rate_not": 0.0078,
+    "lift": 0.3519
+   },
+   {
+    "code": "late_contract",
+    "name": "Пізнє підписання договору",
+    "rate_monitored": 0.0569,
+    "rate_not": 0.0261,
+    "lift": 2.1843
+   }
+  ],
+  "monitored_by_indicator_reason_share": 0.15335169880624427
+ },
+ "E5": {
+  "індикатори": {
+   "auc_mean": 0.5750634621788467,
+   "auc_sd": 0.04064864733437693
+  },
+  "індикатори + застосовність + вартість + тип": {
+   "auc_mean": 0.6571708419785343,
+   "auc_sd": 0.028848470196605084
+  },
+  "лише вартість": {
+   "auc_mean": 0.6226859572051879,
+   "auc_sd": 0.030766130027196022
+  },
+  "ваги ДАСУ (скор)": {
+   "auc_mean": 0.43912503095195404,
+   "auc_sd": 0.03614123304223396
+  },
+  "рівні ваги": {
+   "auc_mean": 0.4627212317596933,
+   "auc_sd": 0.038843918444690685
+  },
+  "coefficients": [
+   {
+    "code": "single_bid",
+    "name": "Один учасник",
+    "coef": 0.3541723511728014,
+    "odds_ratio": 1.4250007658695731,
+    "dasu_weight": 0.3
+   },
+   {
+    "code": "low_discount",
+    "name": "Мала знижка",
+    "coef": -0.10228560584822777,
+    "odds_ratio": 0.9027716779746682,
+    "dasu_weight": 0.2
+   },
+   {
+    "code": "short_period",
+    "name": "Короткий строк подання",
+    "coef": -0.014223786707097369,
+    "odds_ratio": 0.985876893430837,
+    "dasu_weight": 0.2
+   },
+   {
+    "code": "all_rejected_but_winner",
+    "name": "Відхилено всіх, крім переможця",
+    "coef": -0.3373641545908291,
+    "odds_ratio": 0.7136489140507045,
+    "dasu_weight": 0.5
+   },
+   {
+    "code": "cheaper_rejected",
+    "name": "Відхилено дешевшу пропозицію",
+    "coef": 0.10389855947475549,
+    "odds_ratio": 1.1094879021714257,
+    "dasu_weight": 0.4
+   },
+   {
+    "code": "multiple_rejected",
+    "name": "Відхилено ≥2 пропозицій",
+    "coef": -0.08348563630373632,
+    "odds_ratio": 0.9199042998022955,
+    "dasu_weight": 0.3
+   },
+   {
+    "code": "frequent_winner",
+    "name": "Постійний переможець",
+    "coef": -0.2579901345496535,
+    "odds_ratio": 0.7726028541444256,
+    "dasu_weight": 0.3
+   },
+   {
+    "code": "contract_increase",
+    "name": "Зростання суми договору",
+    "coef": -0.877853763485373,
+    "odds_ratio": 0.4156740899098144,
+    "dasu_weight": 0.5
+   },
+   {
+    "code": "frequent_price_changes",
+    "name": "Часті зміни ціни",
+    "coef": 0.5504132443653714,
+    "odds_ratio": 1.7339694229257736,
+    "dasu_weight": 0.3
+   },
+   {
+    "code": "late_contract",
+    "name": "Пізнє підписання договору",
+    "coef": -0.7260245990221401,
+    "odds_ratio": 0.4838285846115397,
+    "dasu_weight": 0.5
+   }
+  ]
+ },
+ "E6": {
+  "precision_at_k": {
+   "скор (ваги ДАСУ)": {
+    "50": 0.6,
+    "100": 0.57,
+    "200": 0.575,
+    "500": 0.598,
+    "1000": 0.668
+   },
+   "рівні ваги": {
+    "50": 0.6,
+    "100": 0.66,
+    "200": 0.615,
+    "500": 0.636,
+    "1000": 0.666
+   },
+   "найбільша сума": {
+    "50": 0.62,
+    "100": 0.57,
+    "200": 0.505,
+    "500": 0.556,
+    "1000": 0.655
+   },
+   "навчена модель (CV)": {
+    "50": 0.86,
+    "100": 0.84,
+    "200": 0.84,
+    "500": 0.794,
+    "1000": 0.698
+   },
+   "випадковий вибір": {
+    "50": 0.6678082191780822,
+    "100": 0.6678082191780822,
+    "200": 0.6678082191780822,
+    "500": 0.6678082191780822,
+    "1000": 0.6678082191780822
+   }
+  },
+  "f1": {
+   "single_bid": 0.6557610241820768,
+   "low_discount": 0.5505443234836703,
+   "short_period": 0.16073478760045926,
+   "all_rejected_but_winner": 0.5328719723183392,
+   "cheaper_rejected": 0.6048,
+   "multiple_rejected": 0.5627376425855514,
+   "frequent_winner": 0.16553287981859413,
+   "contract_increase": 0.038314176245210725,
+   "frequent_price_changes": 0.007999999999999998,
+   "late_contract": 0.07416563658838071
+  },
+  "f1_always_violation": 0.8008213552361396
+ }
+}
