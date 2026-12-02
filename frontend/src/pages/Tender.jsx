@@ -129,20 +129,22 @@ export default function Tender() {
       {bids.length > 0 && (
         <section>
           <h2>Пропозиції учасників</h2>
-          <table className="plain">
-            <thead><tr>{t.lots_count > 0 && <th scope="col">Лот</th>}<th scope="col">Учасник</th><th scope="col" className="num">Ціна</th><th scope="col">Рішення</th><th scope="col" className="num">Документів</th></tr></thead>
-            <tbody>
-              {bids.map((b) => (
-                <tr key={b.id} className={b.award_status === 'active' ? 'row-winner' : b.award_status === 'unsuccessful' ? 'row-rejected' : ''}>
-                  {t.lots_count > 0 && <td className="small">{b.lot_id?.slice(0, 6)}</td>}
-                  <td>{b.supplier_name || 'Учасник прихований'} <span className="muted small">{b.supplier_edrpou}</span></td>
-                  <td className="num">{fmtMoney(b.amount, t.currency)}</td>
-                  <td>{AWARD_STATUSES[b.award_status] || '—'}</td>
-                  <td className="num">{b.documents_count ?? '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="table-scroll">
+            <table className="plain">
+              <thead><tr>{t.lots_count > 0 && <th scope="col">Лот</th>}<th scope="col">Учасник</th><th scope="col" className="num">Ціна</th><th scope="col">Рішення</th><th scope="col" className="num">Документів</th></tr></thead>
+              <tbody>
+                {bids.map((b) => (
+                  <tr key={b.id} className={b.award_status === 'active' ? 'row-winner' : b.award_status === 'unsuccessful' ? 'row-rejected' : ''}>
+                    {t.lots_count > 0 && <td className="small">{b.lot_id?.slice(0, 6)}</td>}
+                    <td>{b.supplier_name || 'Учасник прихований'} <span className="muted small">{b.supplier_edrpou}</span></td>
+                    <td className="num">{fmtMoney(b.amount, t.currency)}</td>
+                    <td>{AWARD_STATUSES[b.award_status] || '—'}</td>
+                    <td className="num">{b.documents_count ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       )}
 

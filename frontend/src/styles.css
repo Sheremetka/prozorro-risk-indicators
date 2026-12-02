@@ -227,3 +227,6 @@ legend { font-weight: 600; font-size: 13px; padding: 0; margin-bottom: 6px; floa
   border-color: var(--ink);
   color: var(--paper);
 }
+
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-scroll > table { min-width: 560px; }

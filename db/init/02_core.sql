@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS core.tenders (
     vat_included            BOOLEAN,
     buyer_edrpou            TEXT REFERENCES core.buyers (edrpou),
     region                  TEXT,                 -- регіон замовника (дублюємо для швидких фільтрів)
-    date_published          TIMESTAMPTZ,          -- tender.date
+    date_published          TIMESTAMPTZ,          -- початок уточнень / подання / dateCreated (не tender.date)
     tender_period_start     TIMESTAMPTZ,
     tender_period_end       TIMESTAMPTZ,
     award_date              TIMESTAMPTZ,          -- дата першого активного рішення
