@@ -29,8 +29,15 @@ from sklearn.metrics import roc_auc_score, roc_curve
 from sklearn.model_selection import RepeatedStratifiedKFold, cross_val_predict, StratifiedKFold
 
 ROOT = Path(__file__).resolve().parents[1]
-CSV = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "data/experiment/tenders.csv"
-OUT = ROOT / "docs/experiment"
+import argparse
+_ap = argparse.ArgumentParser()
+_ap.add_argument("csv", nargs="?", default=str(ROOT / "data/experiment/tenders.csv"))
+_ap.add_argument("--region", default="Київська область", help="регіон замовника; 'all' — усі регіони разом")
+_ap.add_argument("--out", default=None, help="тека для результатів (за замовчуванням docs/experiment або docs/experiment-<регіон>)")
+ARGS = _ap.parse_args()
+CSV = Path(ARGS.csv)
+_SLUG = {"Київська область": "", "Львівська область": "-lviv", "all": "-all"}
+OUT = Path(ARGS.out) if ARGS.out else ROOT / f"docs/experiment{_SLUG.get(ARGS.region, '-' + ARGS.region)}"
 OUT.mkdir(parents=True, exist_ok=True)
 RNG = np.random.default_rng(42)
 
@@ -113,12 +120,15 @@ def per_indicator(lab: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
 
 def main() -> None:
     df = pd.read_csv(CSV, dtype={"buyer_edrpou": str}, parse_dates=["date_published", "first_mon", "first_signed", "first_change"])
+    if "region" in df.columns and ARGS.region != "all":
+        df = df[df["region"] == ARGS.region].copy()
+    print("Регіон:", ARGS.region)
     for c in ["monitored", "violation", "by_indicator"]:
         df[c] = df[c].map({"t": True, "f": False})
     df["log_value"] = np.log10(df["expected_value"].clip(lower=1))
     lab = df[df["violation"].notna()].copy()
     lab["y"] = lab["violation"].astype(int)
-    res: dict = {"n_tenders": len(df), "n_labeled": len(lab), "n_violation": int(lab.y.sum()), "n_clean": int((1 - lab.y).sum())}
+    res: dict = {"region": ARGS.region, "n_tenders": len(df), "n_labeled": len(lab), "n_violation": int(lab.y.sum()), "n_clean": int((1 - lab.y).sum())}
     print(f"Тендерів {len(df)}, з міткою {len(lab)} (порушення {lab.y.sum()}, без {len(lab) - lab.y.sum()})")
 
     # ---------------- E1
