@@ -65,6 +65,7 @@ export const CHANGE_TYPES = {
   priceReduction: 'зменшення ціни',
   thirdParty: 'зміна третьою стороною',
   taxRate: 'зміна ставки податку',
+  emergencyReconstruction: 'аварійна відбудова',
 }
 
 const money = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 0 })
@@ -78,3 +79,11 @@ export const fmtInt = (v) => (v == null ? '—' : int.format(v))
 export const fmtPct = (v, digits = 1) => (v == null ? '—' : `${Number(v).toFixed(digits).replace('.', ',')}%`)
 export const fmtDate = (v) => (v ? new Date(v).toLocaleDateString('uk-UA') : '—')
 export const fmtScore = (v) => (v == null ? '—' : Math.round(v))
+
+// Назви замовників у Prozorro часто КАПСОМ — показуємо звичайним регістром
+export const niceName = (s) => {
+  if (!s) return s
+  const letters = s.replace(/[^A-Za-zА-ЯІЇЄҐа-яіїєґ]/g, '')
+  if (!letters || letters !== letters.toUpperCase()) return s
+  return s.toLowerCase().replace(/(^|[\s"«(-])([a-zа-яіїєґ])/g, (m, p, c) => p + c.toUpperCase())
+}

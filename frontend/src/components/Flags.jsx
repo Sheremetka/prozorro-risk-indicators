@@ -1,7 +1,8 @@
 import { LEVELS, fmtScore } from '../format.js'
 
-// Смужка прапорців: одна позначка на індикатор, у сталому порядку (за вагою).
-// Червона — спрацював, контурна — перевірено, чисто, бліда — до тендера незастосовний.
+export const scoreTone = (score) => (score == null ? 'n' : score >= 70 ? 'r' : score >= 55 ? 'o' : score >= 35 ? 'a' : 'n')
+export const levelTone = (level) => ({ high: 'r', medium: 'o', low: 'n' }[level] || 'n')
+
 export function FlagStrip({ indicators, flags, size = 'sm' }) {
   return (
     <span className={`strip strip-${size}`} role="img"
@@ -16,15 +17,21 @@ export function FlagStrip({ indicators, flags, size = 'sm' }) {
   )
 }
 
-export function Score({ score, level, size = 'sm' }) {
+export function Score({ score, level, size }) {
   return (
-    <span className={`score score-${size} level-${level || 'none'}`} title={level ? `Ризик: ${LEVELS[level].toLowerCase()}` : 'Скор не пораховано'}>
+    <span className={`score tone-${scoreTone(score)} ${size || ''}`}
+      title={level ? `Ризик: ${LEVELS[level].toLowerCase()}` : 'Скор не пораховано'}>
       {fmtScore(score)}
     </span>
   )
 }
 
-export function LevelTag({ level }) {
-  if (!level) return null
-  return <span className={`level-tag level-${level}`}>{LEVELS[level]} ризик</span>
+export function Bar({ pct, tone = 'r', thin, grid, mark }) {
+  return (
+    <div className={`track ${thin ? 'thin' : ''}`}>
+      {grid && <span className="grid-lines" />}
+      <span className={`bar tone-${tone}`} style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} />
+      {mark != null && <span className="mark-line" style={{ left: `${mark}%` }} />}
+    </div>
+  )
 }

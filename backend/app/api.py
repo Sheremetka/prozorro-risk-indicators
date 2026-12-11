@@ -1,7 +1,9 @@
 """REST API для веб-інтерфейсу (ANU-15, ANU-16)."""
 from __future__ import annotations
 
+import json
 from datetime import date, timedelta
+from pathlib import Path
 from decimal import Decimal
 from typing import Any, Literal
 
@@ -115,6 +117,7 @@ SORTS = {
     "value": "t.expected_value",
     "date": "t.date_published",
     "triggered": "s.n_triggered",
+    "raw": "coalesce(s.score, 0)",
 }
 
 
@@ -133,7 +136,7 @@ def tenders(
     value_min: float | None = None,
     value_max: float | None = None,
     labeled: Literal["any", "violation", "clean", "labeled"] = "any",
-    sort: Literal["score", "value", "date", "triggered"] = "score",
+    sort: Literal["score", "value", "date", "triggered", "raw"] = "score",
     order: Literal["asc", "desc"] = "desc",
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=200),
@@ -288,3 +291,54 @@ def tender(tender_id: str):
         "contracts": [_clean(r) for r in contracts],
         "monitorings": [_clean(r) for r in monitorings],
     }
+
+
+@router.get("/buyers")
+def buyers(
+    region: str | None = Query(None, description="Регіон замовника"),
+    sort: Literal["high", "share", "avg", "violations"] = "high",
+    min_tenders: int = Query(20, ge=1, le=1000, description="Мінімум закупівель зі скором"),
+    limit: int = Query(50, ge=1, le=200),
+):
+    """Замовники з найбільшою кількістю (часткою) високоризикових закупівель."""
+    order = {
+        "high": "high DESC, share DESC",
+        "share": "share DESC, high DESC",
+        "avg": "avg_score DESC",
+        "violations": "violations DESC, labeled DESC",
+    }[sort]
+    return _rows(
+        f"""SELECT t.buyer_edrpou AS edrpou, max(b.name) AS name, max(t.region) AS region,
+                  count(s.tender_id) AS scored,
+                  count(*) FILTER (WHERE s.risk_level = 'high') AS high,
+                  round(100.0 * count(*) FILTER (WHERE s.risk_level = 'high') / nullif(count(s.tender_id), 0), 1) AS share,
+                  round(avg(s.score), 1) AS avg_score,
+                  count(l.tender_id) AS labeled,
+                  count(*) FILTER (WHERE l.violation) AS violations,
+                  sum(t.expected_value) AS value
+           FROM core.tenders t
+           LEFT JOIN core.buyers b ON b.edrpou = t.buyer_edrpou
+           JOIN analytics.risk_scores s ON s.tender_id = t.id
+           LEFT JOIN analytics.tender_labels l ON l.tender_id = t.id
+           WHERE (CAST(:region AS text) IS NULL OR t.region = :region)
+           GROUP BY t.buyer_edrpou
+           HAVING count(s.tender_id) >= :min_tenders
+           ORDER BY {order}
+           LIMIT :limit""",
+        region=region, min_tenders=min_tenders, limit=limit,
+    )
+
+
+_EXPERIMENT_DIR = Path(__file__).parent / "data" / "experiment"
+_EXPERIMENT_FILES = {"Київська область": "kyiv.json", "Львівська область": "lviv.json"}
+
+
+@router.get("/experiment")
+def experiment():
+    """Результати експерименту (notebooks/experiment.py) для кожного регіону."""
+    out = {}
+    for region, fname in _EXPERIMENT_FILES.items():
+        f = _EXPERIMENT_DIR / fname
+        if f.exists():
+            out[region] = json.loads(f.read_text(encoding="utf-8").replace("NaN", "null"))
+    return out

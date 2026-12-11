@@ -1,107 +1,145 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { api } from '../api.js'
+import { Bar, FlagStrip, Score, scoreTone } from '../components/Flags.jsx'
+import RegionSeg, { useRegion } from '../components/RegionSeg.jsx'
 import { useMeta } from '../main.jsx'
-import { LEVELS, fmtDate, fmtInt, fmtPct } from '../format.js'
+import { fmtCompactMoney, fmtDate, fmtInt, fmtPct, niceName } from '../format.js'
+
+const n2 = (x) => x.toFixed(2).replace('.', ',')
 
 export default function Overview() {
   const meta = useMeta()
-  const [sp, setSp] = useSearchParams()
-  const region = sp.get('region') || ''
+  const [region] = useRegion()
   const [data, setData] = useState(null)
+  const [top, setTop] = useState(null)
+  const [feed, setFeed] = useState(null)
+  const [exp, setExp] = useState(null)
   const [error, setError] = useState(null)
+
   useEffect(() => {
-    setData(null)
+    setData(null); setTop(null); setFeed(null)
+    const base = { region, risk_level: ['high'], labeled: 'violation' }
     api.overview({ region }).then(setData).catch((e) => setError(e.message))
+    api.tenders({ ...base, sort: 'raw', page_size: 8 }).then(setTop).catch(() => setTop({ items: [] }))
+    api.tenders({ ...base, sort: 'date', page_size: 5 }).then(setFeed).catch(() => setFeed({ items: [], total: 0 }))
   }, [region])
-  const regionQs = region ? `&region=${encodeURIComponent(region)}` : ''
-  const regions = meta?.regions || []
+  useEffect(() => { api.experiment().then(setExp).catch(() => setExp({})) }, [])
 
-  if (error) return <p className="notice notice-error">{error}</p>
-  if (!data) return <p className="muted">Рахую…</p>
+  const qs = region ? `&region=${encodeURIComponent(region)}` : ''
+  const scopeText = region || (meta.regions?.length > 1 ? meta.regions.map((r) => r.name.replace(' область', '')).join(' і ') + ' області' : meta.regions?.[0]?.name || '')
 
-  const { totals, levels, indicators } = data
-  const byLevel = Object.fromEntries(levels.map((l) => [l.risk_level, l]))
-  const maxPct = Math.max(...indicators.map((i) => i.pct || 0), 1)
+  if (error) return <p className="notice error">{error}</p>
 
-  const buyersText = region
-    ? `Закупівлі замовників ${region.replace('ька область', 'ької області')}`
-    : regions.length > 1
-      ? `Закупівлі замовників ${regions.map((r) => r.name.replace('ька область', 'ької')).join(' і ')} областей`
-      : 'Закупівлі замовників Київської області'
+  const lv = Object.fromEntries((data?.levels || []).map((l) => [l.risk_level, l]))
+  const total = (data?.levels || []).reduce((s, l) => s + l.tenders, 0) || 1
+  const share = (k) => (100 * (lv[k]?.tenders || 0)) / total
+  const hi = share('high'); const me = share('medium')
+  const tt = data?.totals
+  const aucs = exp ? Object.entries(exp).filter(([r]) => !region || r === region).map(([r, v]) => [r, v.E2?.['усі']?.weighted?.[0]]) : []
+  const signals = (data?.indicators || [])
+    .filter((i) => i.pct_clean > 0 && i.pct_violation != null && i.weight > 0 && i.pct >= 1.5)
+    .map((i) => ({ ...i, lift: i.pct_violation / i.pct_clean }))
+    .sort((a, b) => b.lift - a.lift)
 
   return (
     <>
-      {regions.length > 1 && (
-        <nav className="region-tabs" aria-label="Регіон">
-          <button type="button" className={region ? '' : 'active'} onClick={() => setSp({})}>Усі регіони</button>
-          {regions.map((r) => (
-            <button key={r.name} type="button" className={region === r.name ? 'active' : ''}
-              onClick={() => setSp({ region: r.name })}>{r.name}</button>
+      <div className="page-head">
+        <div>
+          <h1>Огляд</h1>
+          <p>{scopeText} · закупівлі 2024–2025</p>
+        </div>
+        <span className="spacer" />
+        <RegionSeg />
+        <Link to={`/tenders?risk_level=high${qs}`} className="btn">Знайти закупівлю</Link>
+      </div>
+
+      <div className="grid">
+        <div className="card kpi span-3">
+          <div className="label">Закупівель у вибірці</div>
+          <div className="value">{tt ? fmtInt(tt.tenders) : '…'}</div>
+          <div className="note">зі скором ризику: <b>{tt ? fmtInt(tt.scored) : '…'}</b></div>
+        </div>
+        <Link to={`/tenders?risk_level=high${qs}`} className="card kpi span-3">
+          <div className="label">Високий ризик</div>
+          <div className="value t-r">{lv.high ? fmtInt(lv.high.tenders) : '…'}</div>
+          <div className="note"><b className="t-r">{fmtPct(hi)}</b> закупівель · середній скор {lv.high ? String(lv.high.avg_score).replace('.', ',') : '…'}</div>
+        </Link>
+        <Link to={`/tenders?labeled=violation${qs}`} className="card kpi span-3">
+          <div className="label">Перевірено ДАСУ</div>
+          <div className="value">{tt ? fmtInt(tt.labeled) : '…'}</div>
+          <div className="note"><b className="t-r">{tt?.labeled ? fmtPct((100 * tt.labeled_violation) / tt.labeled) : '…'}</b> з виявленими порушеннями</div>
+        </Link>
+        <Link to="/experiment" className="card kpi span-3">
+          <div className="label">AUC скору ДАСУ</div>
+          <div className="value">{aucs.length ? [...new Set(aucs.map(([, a]) => n2(a)))].join(' / ') : '…'}</div>
+          <div className="note"><b className="t-r">гірше</b> за випадковий вибір (0,50)</div>
+        </Link>
+
+        <div className="card span-8">
+          <div className="card-head">
+            <div><h3>Найризиковіші закупівлі з порушеннями ДАСУ</h3><p>Скор 0–100, упорядковано за скором</p></div>
+            <Link to={`/tenders?risk_level=high&labeled=violation&sort=raw${qs}`} className="end">Усі →</Link>
+          </div>
+          {!top && <p className="muted">Рахую…</p>}
+          {top?.items.length === 0 && <p className="muted">Немає закупівель за цими умовами.</p>}
+          {top?.items.map((t) => (
+            <div className="rank-row" key={t.id}>
+              <div>
+                <Link to={`/tenders/${t.id}`} className="title" title={t.title}>{t.title || 'Без назви'}</Link>
+                <small title={t.buyer_name}>{niceName(t.buyer_name)}</small>
+              </div>
+              <Bar pct={t.score} tone={scoreTone(t.score)} grid />
+              <div className="v">{Math.round(t.score)}</div>
+            </div>
           ))}
-        </nav>
-      )}
-      <section className="hero">
-        <h1>
-          {fmtInt(totals.tenders)} закупівель,<br />
-          <span className="hero-red">{fmtInt(byLevel.high?.tenders)}</span> з високим ризиком
-        </h1>
-        <p className="lede">
-          {buyersText} з {fmtDate(totals.date_from)} по {fmtDate(totals.date_to)} перевірено
-          за {indicators.filter((i) => i.weight > 0).length} ризик-індикаторами ДАСУ та Open Contracting Partnership.
-          Для {fmtInt(totals.labeled)} з них є висновок моніторингу Держаудитслужби.
-        </p>
-        <div className="levels">
-          {['high', 'medium', 'low'].map((lv) => (
-            <Link key={lv} to={`/tenders?risk_level=${lv}${regionQs}`} className={`level-card level-${lv}`}>
-              <span className="level-count">{fmtInt(byLevel[lv]?.tenders)}</span>
-              <span className="level-name">{LEVELS[lv]} ризик</span>
-              <span className="level-note">середній скор {byLevel[lv]?.avg_score?.toString().replace('.', ',')}</span>
+          {top?.items.length > 0 && (
+            <div className="axis"><div /><div><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span></div><div /></div>
+          )}
+        </div>
+
+        <div className="card span-4">
+          <div className="card-head"><div><h3>Рівні ризику</h3><p>Частка закупівель зі скором</p></div></div>
+          <div className="donut" style={{ background: `conic-gradient(var(--r) 0 ${hi}%, var(--o) 0 ${hi + me}%, var(--line) 0)` }}>
+            <div><span><b>{data ? fmtPct(hi) : '…'}</b>високий</span></div>
+          </div>
+          {[['high', 'Високий', 'var(--r)'], ['medium', 'Середній', 'var(--o)'], ['low', 'Низький', 'var(--line)']].map(([k, name, c]) => (
+            <Link to={`/tenders?risk_level=${k}${qs}`} className="legend-row" key={k} style={{ '--c': c }}>
+              <span>{name}</span><b>{lv[k] ? fmtInt(lv[k].tenders) : '…'}</b>
             </Link>
           ))}
         </div>
-      </section>
 
-      <section>
-        <h2>Як часто спрацьовують індикатори</h2>
-        <p className="muted narrow">
-          Частка закупівель, до яких індикатор застосовний і на яких він спрацював. Праворуч — та сама частка серед
-          закупівель, де ДАСУ виявила порушення, і де не виявила: якщо перша більша, індикатор несе сигнал.
-        </p>
-        <div className="table-scroll">
-          <table className="freq">
-            <thead>
-              <tr>
-                <th scope="col">Індикатор</th>
-                <th scope="col" className="num">Спрацював</th>
-                <th scope="col" className="bar-col">Частка</th>
-                <th scope="col" className="num">З порушенням</th>
-                <th scope="col" className="num">Без порушень</th>
-              </tr>
-            </thead>
-            <tbody>
-              {indicators.map((i) => {
-                const signal = i.pct_violation != null && i.pct_clean != null && i.pct_violation > i.pct_clean
-                return (
-                  <tr key={i.code} className={i.weight > 0 ? '' : 'row-muted'}>
-                    <td>
-                      <Link to={`/tenders?indicator=${i.code}${regionQs}`}>{i.name}</Link>
-                      {i.weight === 0 && <span className="muted small"> — не входить у скор</span>}
-                    </td>
-                    <td className="num">{fmtInt(i.triggered)} <span className="muted">з {fmtInt(i.applicable)}</span></td>
-                    <td className="bar-col">
-                      <span className="bar"><span style={{ width: `${(100 * (i.pct || 0)) / maxPct}%` }} /></span>
-                      <span className="bar-label">{fmtPct(i.pct)}</span>
-                    </td>
-                    <td className={`num ${signal ? 'signal' : ''}`}>{fmtPct(i.pct_violation)}</td>
-                    <td className="num">{fmtPct(i.pct_clean)}</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+        <div className="card span-7">
+          <div className="card-head">
+            <div><h3>Високий ризик + порушення ДАСУ</h3><p>{feed ? `${fmtInt(feed.total)} закупівель · найновіші` : '…'} · смужка — індикатори</p></div>
+            <Link to={`/tenders?risk_level=high&labeled=violation&sort=date${qs}`} className="end">Усі →</Link>
+          </div>
+          {feed?.items.map((t) => (
+            <div className="feed-row" key={t.id}>
+              <Score score={t.score} level={t.risk_level} size="sm" />
+              <div style={{ minWidth: 0 }}>
+                <Link to={`/tenders/${t.id}`} className="t">{t.title || 'Без назви'}</Link>
+                <small>{t.tender_code} · {fmtCompactMoney(t.expected_value)} · {fmtDate(t.date_published)}</small>
+              </div>
+              <FlagStrip indicators={meta.scored} flags={t.flags} />
+              <span className="tag tag-r">Порушення</span>
+            </div>
+          ))}
         </div>
-      </section>
+
+        <div className="card span-5">
+          <div className="card-head"><div><h3>Сила сигналу індикаторів</h3><p>У скільки разів частіше серед порушень, ніж без них</p></div></div>
+          {signals.map((i) => (
+            <Link to={`/tenders?indicator=${i.code}${qs}`} className="sig-row" key={i.code} title={i.name}>
+              <span>{i.name}</span>
+              <Bar pct={(Math.min(i.lift, 1.5) / 1.5) * 100} tone={i.lift > 1.1 ? 'r' : i.lift > 0.9 ? 'a' : 'n'} thin mark={66.67} />
+              <b>×{n2(i.lift)}</b>
+            </Link>
+          ))}
+          <p className="small muted" style={{ marginTop: 10 }}>Пунктир — ×1: індикатор не розрізняє закупівлі з порушеннями і без.</p>
+        </div>
+      </div>
     </>
   )
 }

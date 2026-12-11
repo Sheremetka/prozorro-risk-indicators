@@ -9,7 +9,7 @@ async function get(path, params) {
   const res = await fetch(url)
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
-    throw new Error(body.detail || `Сервер відповів ${res.status}`)
+    throw new Error(typeof body.detail === 'string' ? body.detail : `Сервер відповів ${res.status}`)
   }
   return res.json()
 }
@@ -19,4 +19,6 @@ export const api = {
   overview: (params) => get('/api/overview', params),
   tenders: (params) => get('/api/tenders', params),
   tender: (id) => get(`/api/tenders/${encodeURIComponent(id)}`),
+  buyers: (params) => get('/api/buyers', params),
+  experiment: () => get('/api/experiment'),
 }
