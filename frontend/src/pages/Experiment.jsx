@@ -6,7 +6,7 @@ import { fmtInt, fmtPct } from '../format.js'
 const n = (x, d = 2) => (x == null || Number.isNaN(x) ? '—' : x.toFixed(d).replace('.', ','))
 const TONES = ['r', 'a']
 const K = ['50', '100', '200', '500', '1000']
-const STRATS = [['випадковий вибір', 'Випадковий вибір'], ['скор (ваги ДАСУ)', 'Скор з вагами ДАСУ'], ['найбільша сума', 'Найбільша сума'], ['навчена модель (CV)', 'Навчена модель']]
+const STRATS = [['випадковий вибір', 'Випадковий вибір'], ['скор (ваги ДАСУ)', 'Оцінка з вагами ДАСУ'], ['найбільша сума', 'Найбільша сума'], ['навчена модель (CV)', 'Навчена модель']]
 
 export default function Experiment() {
   const [exp, setExp] = useState(null)
@@ -23,7 +23,7 @@ export default function Experiment() {
       <div className="page-head">
         <div>
           <h1>Експеримент</h1>
-          <p>Чи узгоджуються індикатори й скор із висновками моніторингів ДАСУ</p>
+          <p>Чи узгоджуються індикатори й оцінка ризику із висновками моніторингів ДАСУ</p>
         </div>
       </div>
       <div className="grid">
@@ -31,7 +31,7 @@ export default function Experiment() {
           <div className="small muted" style={{ textTransform: 'uppercase', letterSpacing: '.06em', fontWeight: 600 }}>Головний висновок</div>
           <div className="big-num t-r" style={{ margin: '16px 0 10px' }}>{regions.map((r) => n(exp[r].E2['усі'].weighted[0])).filter((v, i, a) => a.indexOf(v) === i).join(' / ')}</div>
           <p style={{ fontSize: 16, lineHeight: 1.5 }}>
-            AUC скору з вагами ДАСУ на закупівлях, які ДАСУ перевірила. Це <b>гірше за випадковий вибір</b> (0,5) — і так в обох областях.
+            AUC оцінки ризику з вагами ДАСУ на закупівлях, які ДАСУ перевірила. Це <b>гірше за випадковий вибір</b> (0,5) — і так в обох областях.
             Причини: ДАСУ відбирає закупівлі передусім за сумою, а договірні ознаки з’являються вже після початку перевірки.
           </p>
         </div>
@@ -42,9 +42,9 @@ export default function Experiment() {
             <tbody>
               <tr><td>Закупівель з висновком</td>{regions.map((r) => <td key={r} className="num">{fmtInt(exp[r].n_labeled)}</td>)}</tr>
               <tr><td>Частка порушень (точність випадкового вибору)</td>{regions.map((r) => <td key={r} className="num">{fmtPct((100 * exp[r].n_violation) / exp[r].n_labeled)}</td>)}</tr>
-              <tr><td>AUC скору з вагами ДАСУ [95% ДІ]</td>{regions.map((r) => { const a = exp[r].E2['усі'].weighted; return <td key={r} className="num">{n(a[0], 3)} [{n(a[1], 3)}; {n(a[2], 3)}]</td> })}</tr>
-              <tr><td>Відбір на моніторинг: AUC скору / суми</td>{regions.map((r) => <td key={r} className="num">{n(exp[r].E4.auc_score[0])} / {n(exp[r].E4.auc_log_value[0])}</td>)}</tr>
-              <tr><td>Навчена модель, AUC крос-валідації</td>{regions.map((r) => <td key={r} className="num">{n(exp[r].E5['індикатори'].auc_mean, 3)}</td>)}</tr>
+              <tr><td>AUC оцінки з вагами ДАСУ [95% ДІ]</td>{regions.map((r) => { const a = exp[r].E2['усі'].weighted; return <td key={r} className="num">{n(a[0], 3)} [{n(a[1], 3)}; {n(a[2], 3)}]</td> })}</tr>
+              <tr><td>Відбір на моніторинг: AUC оцінки / суми</td>{regions.map((r) => <td key={r} className="num">{n(exp[r].E4.auc_score[0])} / {n(exp[r].E4.auc_log_value[0])}</td>)}</tr>
+              <tr><td>Навчена модель, AUC перехресної перевірки</td>{regions.map((r) => <td key={r} className="num">{n(exp[r].E5['індикатори'].auc_mean, 3)}</td>)}</tr>
               <tr><td>Подорожчання договору після початку моніторингу</td>{regions.map((r) => <td key={r} className="num">{fmtPct(100 * exp[r].E3.timing.contract_increase_event_after_mon_share, 0)}</td>)}</tr>
             </tbody>
           </table>
@@ -73,7 +73,7 @@ export default function Experiment() {
         </div>
 
         <div className="card span-5">
-          <div className="card-head"><div><h3>Precision@k</h3><p>Частка порушень серед перших k закупівель</p></div></div>
+          <div className="card-head"><div><h3>Точність серед перших k</h3><p>Частка порушень серед перших k закупівель (Precision@k)</p></div></div>
           {regions.map((r) => (
             <div key={r} style={{ marginBottom: 18 }}>
               <div className="small" style={{ fontWeight: 600, marginBottom: 6 }}>{r}</div>

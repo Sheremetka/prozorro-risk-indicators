@@ -58,10 +58,10 @@ GROUP BY tender_id;
 Вимоги: Docker Desktop, Git, близько 10 ГБ вільного місця на диску для двох регіонів.
 
 1) Клонувати репозиторій: `git clone https://github.com/Sheremetka/prozorro-risk-indicators`.
-2) Скопіювати `.env.example` у `.env` і за потреби змінити порти та пароль СУБД.
+2) Скопіювати `.env.example` у `.env` і за потреби змінити порти та пароль СКБД.
 3) Запустити сервіси: `docker compose up -d`. Під час першого запуску створюються схеми бази даних.
 4) Завантажити дані: `scripts\sync.cmd` (Київська область) або `scripts\add-region.cmd "Назва області"` для додаткового регіону. Перерваний запуск продовжується з місця зупинки.
 5) Обробити дані: `scripts\normalize.cmd`, `scripts\labels.cmd`, `scripts\scores.cmd` (сценарій `add-region.cmd` виконує ці кроки автоматично).
-6) Відкрити вебінтерфейс за адресою http://localhost:5173; документація API доступна за адресою http://localhost:8000/docs.
+6) Відкрити вебінтерфейс за адресою http://localhost:5173; документація ППІ доступна за адресою http://localhost:8000/docs.
 7) Для повторення експерименту: `scripts\export.cmd`, потім `python notebooks/experiment.py data/experiment/tenders.csv --region "Львівська область"`.
 8) Модульні тести індикаторів: `db/tests/run_indicator_tests.sh`.

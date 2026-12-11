@@ -5,7 +5,7 @@ import { Bar } from '../components/Flags.jsx'
 import RegionSeg, { useRegion } from '../components/RegionSeg.jsx'
 import { fmtCompactMoney, fmtInt, fmtPct, niceName } from '../format.js'
 
-const SORTS = [['high', 'Найбільше високоризикових'], ['share', 'Найбільша частка'], ['avg', 'Найвищий середній скор'], ['violations', 'Найбільше порушень ДАСУ']]
+const SORTS = [['high', 'Найбільше високоризикових'], ['share', 'Найбільша частка'], ['avg', 'Найвища середня оцінка'], ['violations', 'Найбільше порушень ДАСУ']]
 
 export default function Buyers() {
   const [region] = useRegion()
@@ -23,7 +23,7 @@ export default function Buyers() {
       <div className="page-head">
         <div>
           <h1>Замовники</h1>
-          <p>Замовники з щонайменше 20 закупівлями зі скором, за кількістю і часткою високоризикових</p>
+          <p>Замовники з щонайменше 20 закупівлями з оцінкою ризику, за кількістю і часткою високоризикових</p>
         </div>
         <span className="spacer" />
         <RegionSeg />
@@ -40,7 +40,7 @@ export default function Buyers() {
             <thead>
               <tr>
                 <th>Замовник</th><th className="num">Закупівель</th><th className="num">Високий ризик</th>
-                <th style={{ width: '24%' }}>Частка високого ризику</th><th className="num">Сер. скор</th><th className="num">ДАСУ: порушень / перевірок</th><th className="num">Сума</th>
+                <th style={{ width: '24%' }}>Частка високого ризику</th><th className="num">Сер. оцінка</th><th className="num">ДАСУ: порушень / перевірок</th><th className="num">Сума</th>
               </tr>
             </thead>
             <tbody>

@@ -8,7 +8,7 @@ import { PROCEDURES, fmtCompactMoney, fmtDate, fmtInt, niceName } from '../forma
 const MULTI = ['risk_level', 'indicator', 'procedure']
 const SINGLE = ['q', 'buyer', 'region', 'date_from', 'date_to', 'score_min', 'score_max', 'labeled', 'sort', 'order', 'page']
 const PAGE_SIZE = 25
-const SORTS = [['score', 'за ризиком'], ['raw', 'за скором'], ['value', 'за вартістю'], ['date', 'за датою']]
+const SORTS = [['score', 'за ризиком'], ['raw', 'за оцінкою'], ['value', 'за вартістю'], ['date', 'за датою']]
 
 function readParams(sp) {
   const p = {}
@@ -139,10 +139,10 @@ export default function Tenders() {
             <input type="text" placeholder="ЄДРПОУ або назва" defaultValue={params.buyer}
               onKeyDown={(e) => { if (e.key === 'Enter') update({ buyer: e.target.value }) }}
               onBlur={(e) => update({ buyer: e.target.value })} />
-            <h4 style={{ marginTop: 16 }}>Скор</h4>
+            <h4 style={{ marginTop: 16 }}>Оцінка ризику</h4>
             <div className="pair">
-              <input type="number" min="0" max="100" placeholder="від 0" aria-label="Скор від" defaultValue={params.score_min} onBlur={(e) => update({ score_min: e.target.value })} />
-              <input type="number" min="0" max="100" placeholder="до 100" aria-label="Скор до" defaultValue={params.score_max} onBlur={(e) => update({ score_max: e.target.value })} />
+              <input type="number" min="0" max="100" placeholder="від 0" aria-label="Оцінка від" defaultValue={params.score_min} onBlur={(e) => update({ score_min: e.target.value })} />
+              <input type="number" min="0" max="100" placeholder="до 100" aria-label="Оцінка до" defaultValue={params.score_max} onBlur={(e) => update({ score_max: e.target.value })} />
             </div>
           </div>
           <div>
@@ -168,7 +168,7 @@ export default function Tenders() {
       {data && data.total > 0 && (
         <div className={`card ${loading ? 'is-loading' : ''}`}>
           <div className="list-head">
-            <div>Скор</div><div>Закупівля</div><div>Індикатори</div><div className="num">Вартість</div><div>ДАСУ</div>
+            <div>Оцінка</div><div>Закупівля</div><div>Індикатори</div><div className="num">Вартість</div><div>ДАСУ</div>
           </div>
           {data.items.map((t) => (
             <div className="list-row" key={t.id}>

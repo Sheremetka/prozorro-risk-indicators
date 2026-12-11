@@ -269,8 +269,7 @@ def main() -> None:
     ax.set_yticks(ypos, d.name)
     ax.set_xscale("log")
     ax.set_xticks([0.25, 0.5, 1, 2, 4, 8], ["0,25", "0,5", "1", "2", "4", "8"])
-    ax.set_xlabel("Lift: частка спрацювань серед тендерів з порушенням / без порушень (лог. шкала)")
-    ax.set_title("Рис. 1. Чи частіше індикатор спрацьовує там, де ДАСУ виявила порушення", loc="left")
+    ax.set_xlabel("Lift: частка спрацювань серед закупівель з порушенням / без порушень (лог. шкала)")
     # значення — окремою колонкою праворуч, щоб не перетинати лінію lift = 1
     ax.set_xlim(0.25, 24)
     for yy, (_, r) in zip(ypos, d.iterrows()):
@@ -283,9 +282,9 @@ def main() -> None:
     # Рис. 2: ROC-криві (крос-валідаційні прогнози для навченої моделі)
     oof = cross_val_predict(LogisticRegression(C=1.0, max_iter=2000), X_full, y,
                             cv=StratifiedKFold(5, shuffle=True, random_state=42), method="predict_proba")[:, 1]
-    curves = [("Скор з вагами ДАСУ", lab.score.values, C["orange"], "-"),
+    curves = [("Оцінка з вагами ДАСУ", lab.score.values, C["orange"], "-"),
               ("Рівні ваги", lab.score_simple.values, C["yellow"], "--"),
-              ("Навчена модель (крос-валідація)", oof, C["blue"], "-"),
+              ("Навчена модель (перехресна перевірка)", oof, C["blue"], "-"),
               ("Лише очікувана вартість", lab.log_value.values, C["aqua"], ":")]
     fig, ax = plt.subplots(figsize=(5.6, 5.2))
     ax.plot([0, 1], [0, 1], color=C["rule"], lw=1)
@@ -293,9 +292,8 @@ def main() -> None:
         fpr, tpr, _ = roc_curve(y, s)
         auc = roc_auc_score(y, s)
         ax.plot(fpr, tpr, color=col, lw=2, ls=ls, label=f"{label}: AUC {auc:.3f}".replace(".", ","))
-    ax.set_xlabel("Частка тендерів без порушень, позначених як ризикові")
-    ax.set_ylabel("Частка тендерів з порушеннями, позначених як ризикові")
-    ax.set_title("Рис. 2. ROC-криві на тендерах з висновком ДАСУ", loc="left")
+    ax.set_xlabel("Частка закупівель без порушень, позначених як ризикові")
+    ax.set_ylabel("Частка закупівель з порушеннями,\nпозначених як ризикові")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), frameon=False, fontsize=8.5, ncol=1)
     ax.set_aspect("equal")
     fig.savefig(OUT / "fig2_roc.png"); plt.close(fig)
@@ -307,8 +305,7 @@ def main() -> None:
     ax.axvline(1, color=C["ink"], lw=1, ls="--")
     for i, v in enumerate(d4.lift):
         ax.text(max(v, 1) + 0.08, i, f"{v:.2f}".replace(".", ","), va="center", fontsize=9, color=C["ink"])
-    ax.set_xlabel("Частка спрацювань: тендери на моніторингу / решта завершених відкритих торгів")
-    ax.set_title("Рис. 3. Які ознаки мають тендери, що їх ДАСУ обрала для моніторингу", loc="left")
+    ax.set_xlabel("Частка спрацювань: закупівлі на моніторингу / решта завершених відкритих торгів")
     ax.grid(axis="y", visible=False)
     fig.savefig(OUT / "fig3_selection.png"); plt.close(fig)
 

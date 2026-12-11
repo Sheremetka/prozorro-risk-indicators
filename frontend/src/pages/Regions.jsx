@@ -18,7 +18,7 @@ export default function Regions() {
   const lv = (r, k) => data[r]?.levels.find((l) => l.risk_level === k)
   const rows = [
     ['Закупівель', (r) => fmtInt(data[r]?.totals.tenders)],
-    ['Зі скором ризику', (r) => fmtInt(data[r]?.totals.scored)],
+    ['З оцінкою ризику', (r) => fmtInt(data[r]?.totals.scored)],
     ['Високий ризик', (r) => fmtInt(lv(r, 'high')?.tenders)],
     ['Перевірено ДАСУ', (r) => fmtInt(data[r]?.totals.labeled)],
     ['Частка порушень серед перевірених', (r) => (data[r]?.totals.labeled ? fmtPct((100 * data[r].totals.labeled_violation) / data[r].totals.labeled) : '—')],

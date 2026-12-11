@@ -58,12 +58,12 @@ export default function Overview() {
         <div className="card kpi span-3">
           <div className="label">Закупівель у вибірці</div>
           <div className="value">{tt ? fmtInt(tt.tenders) : '…'}</div>
-          <div className="note">зі скором ризику: <b>{tt ? fmtInt(tt.scored) : '…'}</b></div>
+          <div className="note">з оцінкою ризику: <b>{tt ? fmtInt(tt.scored) : '…'}</b></div>
         </div>
         <Link to={`/tenders?risk_level=high${qs}`} className="card kpi span-3">
           <div className="label">Високий ризик</div>
           <div className="value t-r">{lv.high ? fmtInt(lv.high.tenders) : '…'}</div>
-          <div className="note"><b className="t-r">{fmtPct(hi)}</b> закупівель · середній скор {lv.high ? String(lv.high.avg_score).replace('.', ',') : '…'}</div>
+          <div className="note"><b className="t-r">{fmtPct(hi)}</b> закупівель · середня оцінка {lv.high ? String(lv.high.avg_score).replace('.', ',') : '…'}</div>
         </Link>
         <Link to={`/tenders?labeled=violation${qs}`} className="card kpi span-3">
           <div className="label">Перевірено ДАСУ</div>
@@ -71,14 +71,14 @@ export default function Overview() {
           <div className="note"><b className="t-r">{tt?.labeled ? fmtPct((100 * tt.labeled_violation) / tt.labeled) : '…'}</b> з виявленими порушеннями</div>
         </Link>
         <Link to="/experiment" className="card kpi span-3">
-          <div className="label">AUC скору ДАСУ</div>
+          <div className="label">AUC оцінки з вагами ДАСУ</div>
           <div className="value">{aucs.length ? [...new Set(aucs.map(([, a]) => n2(a)))].join(' / ') : '…'}</div>
           <div className="note"><b className="t-r">гірше</b> за випадковий вибір (0,50)</div>
         </Link>
 
         <div className="card span-8">
           <div className="card-head">
-            <div><h3>Найризиковіші закупівлі з порушеннями ДАСУ</h3><p>Скор 0–100, упорядковано за скором</p></div>
+            <div><h3>Найризиковіші закупівлі з порушеннями ДАСУ</h3><p>Оцінка ризику 0–100, упорядковано за спаданням</p></div>
             <Link to={`/tenders?risk_level=high&labeled=violation&sort=raw${qs}`} className="end">Усі →</Link>
           </div>
           {!top && <p className="muted">Рахую…</p>}
@@ -99,7 +99,7 @@ export default function Overview() {
         </div>
 
         <div className="card span-4">
-          <div className="card-head"><div><h3>Рівні ризику</h3><p>Частка закупівель зі скором</p></div></div>
+          <div className="card-head"><div><h3>Рівні ризику</h3><p>Частка закупівель з оцінкою ризику</p></div></div>
           <div className="donut" style={{ background: `conic-gradient(var(--r) 0 ${hi}%, var(--o) 0 ${hi + me}%, var(--line) 0)` }}>
             <div><span><b>{data ? fmtPct(hi) : '…'}</b>високий</span></div>
           </div>

@@ -20,7 +20,7 @@ export function FlagStrip({ indicators, flags, size = 'sm' }) {
 export function Score({ score, level, size }) {
   return (
     <span className={`score tone-${scoreTone(score)} ${size || ''}`}
-      title={level ? `Ризик: ${LEVELS[level].toLowerCase()}` : 'Скор не пораховано'}>
+      title={level ? `Ризик: ${LEVELS[level].toLowerCase()}` : 'Оцінку не пораховано'}>
       {fmtScore(score)}
     </span>
   )

@@ -52,7 +52,7 @@ h1, h2, h3, p { margin: 0; }
 .display { font-family: 'Unbounded', 'Onest', sans-serif; font-weight: 700; letter-spacing: -0.01em; }
 
 /* ---------- каркас ---------- */
-.app { display: flex; min-height: 100vh; }
+.app { display: flex; min-height: 100vh; background: linear-gradient(90deg, var(--side) 0 232px, var(--line) 232px 233px, transparent 233px); }
 .side {
   width: 232px; flex: none; position: sticky; top: 0; height: 100vh;
   background: var(--side); border-right: 1px solid var(--line);
@@ -297,6 +297,7 @@ select.chip option { background: var(--card); color: var(--ink); }
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
 table.tbl th { text-align: left; font-size: 11px; color: var(--sub); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; padding: 0 10px 10px; }
+table.tbl td.num { white-space: nowrap; }
 table.tbl td { padding: 10px; border-top: 1px solid var(--line); vertical-align: middle; }
 table.tbl th.num, table.tbl td.num { text-align: right; }
 
@@ -314,7 +315,7 @@ table.tbl th.num, table.tbl td.num { text-align: right; }
   .adv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
-  .app { flex-direction: column; }
+  .app { flex-direction: column; background: none; }
   .side { position: static; width: auto; height: auto; flex-direction: row; align-items: center; gap: 6px; padding: 10px 12px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
   .brand { padding: 0 8px 0 0; white-space: nowrap; }
   .side-sec, .source { display: none; }

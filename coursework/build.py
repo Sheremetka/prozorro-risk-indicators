@@ -347,7 +347,7 @@ def render(doc, blocks, labels):
                 width = float(parts[3]) if len(parts) > 3 else 15
                 p = doc.add_paragraph(); pfmt(p, align=WD_ALIGN_PARAGRAPH.CENTER, indent=0, spacing=1.0, before=6, keep_next=True)
                 p.add_run().add_picture(str(FIG / fname), width=Cm(width))
-                caption(doc, f"Рис. {labels['fig:' + lab]} – {resolve(cap, labels)}", "fig")
+                caption(doc, f"Рисунок {labels['fig:' + lab]} – {resolve(cap, labels)}", "fig")
             elif d == "TAB":
                 lab, cap = parts[0], parts[1]
                 if len(parts) > 2 and parts[2]:

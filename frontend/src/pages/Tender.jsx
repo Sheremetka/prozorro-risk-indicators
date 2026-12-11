@@ -166,7 +166,7 @@ export default function Tender() {
 
       <div className="two">
         <div className="card">
-          <div className="card-head"><div><h3>Чому такий скор</h3><p>Внесок кожного спрацьованого індикатора, балів</p></div></div>
+          <div className="card-head"><div><h3>Чому така оцінка</h3><p>Внесок кожного спрацьованого індикатора, балів</p></div></div>
           {triggered.length === 0 && <p className="muted">Жоден індикатор не спрацював.</p>}
           {triggered.map((i) => (
             <div className="why-row" key={i.code}>
