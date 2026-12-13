@@ -62,6 +62,27 @@ def add_inline(p, text, size=14, font=TNR):
             set_font(p.add_run(part), size, font=font)
 
 
+def add_url(p, url, size=14):
+    from urllib.parse import quote
+    target = quote(url, safe=":/?#[]@!$&'()*+,;=%-._~")
+    rid = p.part.relate_to(target, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True)
+    h = OxmlElement("w:hyperlink"); h.set(qn("r:id"), rid)
+    shown = url.replace("/", "/\u200b").replace("%", "\u200b%").replace("_", "\u200b_")
+    shown = shown.replace("//\u200b", "//").replace("/\u200b/", "//").rstrip("\u200b")
+    r = OxmlElement("w:r")
+    rpr = OxmlElement("w:rPr")
+    f = OxmlElement("w:rFonts")
+    for a in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
+        f.set(qn(a), TNR)
+    rpr.append(f)
+    sz = OxmlElement("w:sz"); sz.set(qn("w:val"), str(size * 2)); rpr.append(sz)
+    r.append(rpr)
+    t = OxmlElement("w:t"); t.set(qn("xml:space"), "preserve"); t.text = shown
+    r.append(t)
+    h.append(r)
+    p._p.append(h)
+
+
 def para(doc, text, **kw):
     p = doc.add_paragraph()
     pfmt(p, **kw)
@@ -334,8 +355,18 @@ def render(doc, blocks, labels):
         elif kind == "ol":
             for it in b[1]:
                 p = doc.add_paragraph()
-                pfmt(p, align=WD_ALIGN_PARAGRAPH.LEFT if "URL:" in it or "Vol." in it or " P. " in it else WD_ALIGN_PARAGRAPH.JUSTIFY)
-                add_inline(p, resolve(it, labels))
+                is_ref = "URL:" in it or "Vol." in it or " P. " in it or " p." in it
+                pfmt(p, align=WD_ALIGN_PARAGRAPH.LEFT if is_ref else WD_ALIGN_PARAGRAPH.JUSTIFY)
+                text = resolve(it, labels)
+                if is_ref:
+                    text = re.sub(r"^(\d+)\) ", r"\1. ", text)
+                m = re.search(r"https?://\S+?(?=\s\(дата|\s*$)", text)
+                if m:
+                    add_inline(p, text[:m.start()])
+                    add_url(p, m.group(0))
+                    add_inline(p, text[m.end():])
+                else:
+                    add_inline(p, text)
         elif kind == "table":
             add_table(doc, [[resolve(c, labels) for c in r] for r in b[1]], widths=pending.pop("widths", None))
         elif kind == "code":
