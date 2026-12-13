@@ -13,7 +13,7 @@ import gen
 HERE = Path(__file__).parent
 FIG = HERE / "fig"
 TNR = "Times New Roman"
-TEXT_W = 17.0
+TEXT_W = 18.0
 
 toc_pages = json.loads((HERE / "toc_pages.json").read_text()) if (HERE / "toc_pages.json").exists() else {}
 
@@ -155,11 +155,18 @@ def caption(doc, text, kind):
 
 def heading(doc, text, level, page_break=False):
     p = doc.add_paragraph(style=f"Heading {level}")
-    if level == 1:
-        pfmt(p, align=WD_ALIGN_PARAGRAPH.CENTER, indent=0, spacing=1.5, after=12, keep_next=True, page_break=page_break)
+    if level == 1 and text.startswith("Додаток"):
+        letter, title = text.split(".", 1)
+        pfmt(p, align=WD_ALIGN_PARAGRAPH.CENTER, indent=0, spacing=1.5, keep_next=True, page_break=page_break)
+        set_font(p.add_run(letter.strip()), 14, bold=True)
+        q = doc.add_paragraph()
+        pfmt(q, align=WD_ALIGN_PARAGRAPH.CENTER, indent=0, spacing=1.5, after=21, keep_next=True)
+        set_font(q.add_run(title.strip()), 14, bold=True)
+    elif level == 1:
+        pfmt(p, align=WD_ALIGN_PARAGRAPH.CENTER, indent=0, spacing=1.5, after=21, keep_next=True, page_break=page_break)
         set_font(p.add_run(text.upper()), 14, bold=True)
     else:
-        pfmt(p, align=WD_ALIGN_PARAGRAPH.LEFT, indent=1.25, spacing=1.5, before=12, after=6, keep_next=True)
+        pfmt(p, align=WD_ALIGN_PARAGRAPH.LEFT, indent=1.25, spacing=1.5, before=21, after=21, keep_next=True)
         set_font(p.add_run(text), 14, bold=True)
     return p
 
@@ -233,7 +240,7 @@ def number_refs(blocks):
     labels = {}
     for b in blocks:
         if b[0] == "h1":
-            m = re.match(r"РОЗДІЛ (\d+)", b[1])
+            m = re.match(r"(\d+) ", b[1])
             if m:
                 chap = int(m.group(1)); cnt = {k: 0 for k in cnt}
             elif b[1].startswith("Додаток"):
@@ -259,18 +266,18 @@ def title_page(doc, meta):
     c("Міністерство освіти і науки України")
     c("Львівський національний університет імені Івана Франка")
     c("Факультет електроніки та комп’ютерних технологій")
-    c("Кафедра системного проєктування")
+    c("Кафедра системного проектування")
     c("Курсова робота", size=16, bold=True, before=150)
     c(f"«{meta['title']}»", bold=True, before=12, spacing=1.3)
     R = WD_ALIGN_PARAGRAPH.RIGHT
     c("Виконала:", before=90, align=R)
-    c("студентка групи ФеІ-23", align=R)
-    c("спеціальності 122 – Комп’ютерні науки", align=R)
-    c("____________ Шеремета А.", align=R, before=6)
+    c("студентка групи ФеІ – 23", align=R)
+    c("спеціальності F3 Комп’ютерні науки", align=R)
+    c("______________ Шеремета А.І.", align=R, before=6)
     c("Науковий керівник:", before=18, align=R)
-    c("____________ Каськун О.", align=R, before=6)
-    c("«___» ______________ 2026 р.", before=18, align=R)
-    c("Львів – 2026", before=110)
+    c("__________ асист. Каськун О.Д.", align=R, before=6)
+    c("«____» ___________2026 р.", before=18, align=R)
+    c("Львів 2026", before=110)
 
 
 def toc(doc, entries):
@@ -301,7 +308,7 @@ def header_page_numbers(section):
 
 def setup_section(s):
     s.page_width, s.page_height = Cm(21), Cm(29.7)
-    s.left_margin, s.right_margin = Cm(3), Cm(1)
+    s.left_margin, s.right_margin = Cm(2), Cm(1)
     s.top_margin, s.bottom_margin = Cm(2), Cm(2)
     s.header_distance = Cm(1.0)
 

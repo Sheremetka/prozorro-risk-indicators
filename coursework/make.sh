@@ -1,5 +1,5 @@
 set -e
-cd /home/claude/kurs
+cd "$(dirname "$0")"
 F="out/Курсова_Шеремета_ФеІ-23"
 for pass in 1 2; do
   python3 build.py >/dev/null

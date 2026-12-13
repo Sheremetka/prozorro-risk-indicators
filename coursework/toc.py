@@ -11,7 +11,7 @@ toc_end = max(i for i, t in enumerate(pages) if "ЗМІСТ" in t) + 1
 norm = lambda s: re.sub(r"[`*]", "", re.sub(r"\s+", " ", s)).strip()
 res, start = {}, toc_end
 for lvl, text in entries:
-    key = norm(text.upper() if lvl == 1 else text)[:60]
+    key = norm(re.sub(r"^(Додаток [А-Я])\.", r"\1", text) if text.startswith("Додаток") else (text.upper() if lvl == 1 else text))[:60]
     for i in range(start, n):
         if key in pages[i]:
             res[text] = i + 1; start = i; break
