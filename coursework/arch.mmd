@@ -1,17 +1,17 @@
 flowchart TB
   subgraph EXT["Відкриті дані"]
-    A1["Prozorro API\npublic-api.prozorro.gov.ua\n(тендери, договори)"]
-    A2["Audit API ДАСУ\naudit-api.prozorro.gov.ua\n(моніторинги)"]
+    A1["ППІ Prozorro\npublic-api.prozorro.gov.ua\n(тендери, договори)"]
+    A2["ППІ моніторингів ДАСУ\naudit-api.prozorro.gov.ua\n(моніторинги)"]
   end
   subgraph DC["Docker Compose"]
-    S["Синхронізатор\n(Python, app.sync)"]
+    S["Модуль синхронізації\n(Python, app.sync)"]
     subgraph PG["PostgreSQL 16"]
-      R["raw\nсирі картки JSONB"]
+      R["raw\nвихідні картки JSONB"]
       C["core\nнормалізовані таблиці"]
-      AN["analytics\nіндикатори, скор, мітки"]
+      AN["analytics\nіндикатори, оцінка ризику, мітки"]
     end
-    B["Бекенд\nFastAPI, REST /api"]
-    F["Фронтенд\nReact + Vite"]
+    B["Серверна частина\nFastAPI, ППІ /api"]
+    F["Клієнтська частина\nReact + Vite"]
   end
   E["Експеримент\npandas, scikit-learn"]
   U(("Користувач\nбраузер"))
@@ -19,7 +19,7 @@ flowchart TB
   A2 --> S
   S --> R
   R -- "SQL-нормалізація" --> C
-  C -- "SQL-індикатори і скор" --> AN
+  C -- "SQL: індикатори й оцінка" --> AN
   C --> B
   AN --> B
   B -- "JSON" --> F
