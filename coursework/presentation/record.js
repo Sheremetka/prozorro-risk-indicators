@@ -15,13 +15,13 @@ const overlayInit = () => {
     st.textContent = `
 #demo-cursor{position:fixed;z-index:99999;width:22px;height:22px;margin:-3px 0 0 -3px;pointer-events:none;transition:transform .12s}
 #demo-cursor.down{transform:scale(.8)}
-#demo-cap{position:fixed;z-index:99998;left:50%;bottom:34px;transform:translateX(-50%);max-width:1180px;padding:14px 26px;border-radius:12px;background:rgba(20,22,26,.88);color:#fff;font:600 24px/1.35 Onest,system-ui,sans-serif;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s}
+#demo-cap{position:fixed;z-index:99998;left:50%;bottom:34px;transform:translateX(-50%);max-width:1180px;padding:14px 26px;border-radius:12px;background:rgba(20,22,26,.9);box-shadow:0 0 0 1px rgba(255,255,255,.18);color:#fff;font:600 24px/1.35 Onest,system-ui,sans-serif;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s}
 #demo-cap.on{opacity:1}
-#demo-card{position:fixed;inset:0;z-index:99997;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:Onest,system-ui,sans-serif;color:#1f2328;opacity:0;pointer-events:none;transition:opacity .45s}
+#demo-card{position:fixed;inset:0;z-index:99997;background:#14161a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:Onest,system-ui,sans-serif;color:#f2f3f5;opacity:0;pointer-events:none;transition:opacity .45s}
 #demo-card.on{opacity:1}
 #demo-card h1{font:700 46px/1.2 Onest,sans-serif;margin:0;text-align:center;max-width:1300px}
-#demo-card p{font:400 26px/1.4 Onest,sans-serif;margin:0;color:#5f6670;text-align:center}
-#demo-card code{font:600 26px/1.4 ui-monospace,Menlo,monospace;background:#f2f3f5;padding:10px 18px;border-radius:8px;color:#b5122b}`;
+#demo-card p{font:400 26px/1.4 Onest,sans-serif;margin:0;color:#a8adb5;text-align:center}
+#demo-card code{font:600 26px/1.4 ui-monospace,Menlo,monospace;background:#23262d;padding:10px 18px;border-radius:8px;color:#ff5a6e}`;
     document.head.appendChild(st);
     const c = document.createElement('div'); c.id = 'demo-cursor';
     c.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
@@ -43,7 +43,7 @@ const overlayInit = () => {
   await ctx.route('https://fonts.googleapis.com/**', r => r.fulfill({ contentType: 'text/css', body: css }));
   await ctx.route('https://fonts.gstatic.com/**', r => r.abort());
   await ctx.route('https://fonts.local/**', r => r.fulfill({ contentType: 'font/woff2', body: fs.readFileSync(path.join(F, new URL(r.request().url()).pathname.slice(1))) }));
-  await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('demo')) { localStorage.setItem('theme', 'light'); sessionStorage.setItem('demo', '1'); } } catch {} });
+  await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('demo')) { localStorage.setItem('theme', 'dark'); sessionStorage.setItem('demo', '1'); } } catch {} });
   await ctx.addInitScript(overlayInit);
   const p = await ctx.newPage();
   const misses = [];
@@ -150,10 +150,12 @@ const overlayInit = () => {
   await move(700, 450, 30); await wait(3200);
 
   log('theme');
-  await caption('Темна і світла теми оформлення');
+  await caption('Перемикання на світлу тему оформлення');
   await smooth(0, 700);
   await click('button.toggle');
-  await wait(2400);
+  await wait(1200);
+  await move(900, 380, 35);
+  await wait(2800);
   await caption(null);
 
   log('outro');
